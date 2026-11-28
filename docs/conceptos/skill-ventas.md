@@ -60,6 +60,7 @@ Cada producto tiene una página con dos precios y la invitación a Belo:
 ```
 
 - El otro medio se mantiene: no se pierde la venta de quien no quiere descargar nada.
+- **Prueba real del 28-nov:** el link de pago de Belo en pesos se paga desde una página web con el banco del comprador, sin instalar Belo ([belo.md](../belo.md#prueba-real-del-link-de-pago-28-nov)). Descargar Belo es una ventaja, no un requisito.
 - El descuento es un **descuento por pagar con Belo**, nunca un recargo al otro medio (en algunos países el recargo por medio de pago está regulado).
 - El link de pago es también el **link de referido** del vendedor.
 - Alcance: en la demo, el agente arma la página a partir del producto con una sola plantilla. Un constructor de tiendas, Shopify o un botón para cualquier sitio quedan en el pitch como visión.
