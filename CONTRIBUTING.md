@@ -74,7 +74,8 @@ Commits pequeños y frecuentes. Sin claves, sin `.env`, sin datos reales de pers
 
 - Pequeños: idealmente menos de 300 líneas. Si crece, pártelo.
 - Título con el mismo formato de los commits. En la descripción: qué hace, cómo probarlo y, si toca la UI, una captura.
-- **Chiara aprueba**; los PR de Chiara los aprueba James. Si a los 30 minutos nadie lo revisó, avisa en Discord.
+- **Chiara aprueba**; los PR de Chiara los aprueba James.
+- **Excepción:** si el PR toca CI, hooks o las instrucciones de los agentes (lista en `.github/CODEOWNERS`), además necesita la aprobación de James. GitHub lo pide solo. Si puedes, deja esos cambios en un PR aparte para no frenar el resto. Si a los 30 minutos nadie lo revisó, avisa en Discord.
 - Se fusiona con **squash**. CI en verde es obligatorio.
 - Cada quien toca sus carpetas (ver `docs/plan-equipo.md`). Si necesitas cambiar algo de otra persona, avísale antes.
 

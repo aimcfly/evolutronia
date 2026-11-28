@@ -1,0 +1,16 @@
+# Archivos que pueden afectar la máquina de quien clona el repo o las reglas del
+# proyecto. Un cambio en cualquiera de ellos necesita la aprobación del dueño del
+# repo. Cambian poco, así que no frenan el trabajo diario.
+
+# CI, hooks y verificaciones (ejecutan código)
+/.github/                 @aimcfly
+/.githooks/               @aimcfly
+/.pre-commit-config.yaml  @aimcfly
+
+# Instrucciones y permisos de los agentes de IA
+/.claude/                 @aimcfly
+/AGENTS.md                @aimcfly
+/CLAUDE.md                @aimcfly
+
+# Índice de la bóveda: es lo primero que leen los agentes de todos
+/docs/README.md           @aimcfly
