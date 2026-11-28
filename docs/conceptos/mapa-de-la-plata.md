@@ -36,6 +36,15 @@ flowchart LR
 
 Es el primer escalón de la escalera de confianza (ver, ordenar, delegar) y la forma más directa de mostrar la transparencia que pide el reto.
 
-Cómo se haría: una función pura en `domain/` que agrupa ingresos, reparto y movimientos en nodos y tramos con porcentajes, y una pantalla que reemplaza la de inicio.
+Cómo está hecho: `domain/mapa.py`, función `mapa_de_la_plata(entradas, asignado, gastos)`. Devuelve `Mapa(total, tramos)`; cada `Tramo` trae `origen`, `destino`, `monto` (centavos), `porcentaje` del origen (con un decimal, solo para mostrar) y `actor`, que es el color:
+
+| `actor` | Color en la pantalla |
+|---|---|
+| `PERSONA` (entradas) y `REPARTO` | azul |
+| `AGENTE_CON_APROBACION` | naranja |
+| `AGENTE_AUTORIZACION_PREVIA` | verde agua |
+| `SIN_MOVER` (libre y «sin usar») | gris |
+
+Cada nivel suma exactamente lo que entra. La pantalla (Chiara) lo dibuja con d3-sankey, como el boceto.
 
 Detalle: [ideas.md](../ideas.md).
