@@ -19,7 +19,7 @@ Monorepo con arquitectura hexagonal (puertos y adaptadores).
                     └───────────────────┬──────────────────────┘
                                         │ HTTP  (docs/contrato-api.yaml)
                     ┌───────────────────▼──────────────────────┐
-                    │        adapters/inbound/http (Flask)      │
+                    │        adapters/inbound/http (FastAPI)    │
                     └───────────────────┬──────────────────────┘
                     ┌───────────────────▼──────────────────────┐
                     │      application: casos de uso + puertos  │
@@ -48,7 +48,7 @@ backend/src/evolutronia/
 │  ├─ ports.py               # puertos (ya existe)
 │  └─ use_cases/             # un archivo por caso de uso
 └─ adapters/
-   ├─ inbound/http/          # Flask: app.py + un blueprint por recurso
+   ├─ inbound/http/          # FastAPI: app.py + un router por recurso
    └─ outbound/
       ├─ persistence/        # SQLAlchemy
       ├─ belo/               # simulado.py, mcp.py

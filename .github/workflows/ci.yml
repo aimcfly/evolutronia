@@ -34,11 +34,15 @@ jobs:
       # Lint y formato vía pre-commit: corre EXACTAMENTE la versión de ruff fijada
       # en .pre-commit-config.yaml. El hook local del frontend se salta aquí
       # porque tiene su propio job.
-      - run: pip install pre-commit==4.7.0 pytest==9.2.0 ./backend
+      # Las pruebas corren con las versiones exactas de backend/uv.lock (las
+      # mismas que en la máquina de cada quien), incluidas las de desarrollo.
+      - run: pip install pre-commit==4.7.0 uv==0.12.17
       - run: pre-commit run --all-files --show-diff-on-failure
         env:
           SKIP: frontend-check
-      - run: pytest
+      - run: uv sync --locked
+        working-directory: backend
+      - run: uv run --locked pytest
         working-directory: backend
 
   frontend:

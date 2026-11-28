@@ -3,10 +3,19 @@ name = "evolutronia"
 version = "0.1.0"
 description = "Agente de compras con cupo para el reto Belo «Banca agéntica» (Hackathon 30X)"
 requires-python = ">=3.12"
-dependencies = ["flask", "sqlalchemy"]
+dependencies = [
+ "fastapi>=0.165.0",
+ "sqlalchemy",
+ "uvicorn[standard]>=0.55.0",
+]
 
 [dependency-groups]
-dev = ["ruff", "pytest", "pre-commit"]
+dev = [
+    "ruff",
+    "pytest",
+    "pre-commit",
+    "httpx>=0.29.0",
+]
 
 [build-system]
 requires = ["hatchling"]

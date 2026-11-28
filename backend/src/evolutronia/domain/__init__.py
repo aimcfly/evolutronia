@@ -1,1 +1,1 @@
-"""Núcleo del negocio. Sin Flask, sin base de datos, sin red: solo reglas."""
+"""Núcleo del negocio. Sin FastAPI, sin base de datos, sin red: solo reglas."""
