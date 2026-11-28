@@ -7,7 +7,11 @@ tags: [pitch, entrega]
 
 # Pitch (2 minutos)
 
-Dueño: James. Formato estilo Y Combinator: qué hacemos, problema, demo, por qué Belo, cierre. Unas 270 palabras.
+Dueño: James. **Entrega: video de máximo 3 minutos, en español**, subido a HackRadar antes del domingo 29 a las 12:00 hora Colombia. Lo preparamos para 2 minutos (consejo de la sesión «Eleva tu pitch»). Si quedamos finalistas, se presenta en vivo ante Belo el lunes 30 o el martes 1-dic.
+
+Estructura: gancho con un dato (nunca «Hola, me llamo…»), problema en una frase, qué construimos en 20 segundos, demo del flujo real sin cortes, stack y por qué, cierre con equipo y siguiente paso concreto. Unas 270 palabras.
+
+Lo que Belo pidió en su sesión y el pitch debe nombrar con sus palabras: «separa un porcentaje de cada ingreso» y un agente que paga «dentro de un presupuesto… y si necesita más me pregunte» ([belo.md](belo.md)). La venta se presenta como **cobrar ventas entre fronteras**.
 
 ## El gancho
 
@@ -39,7 +43,9 @@ Casi todos los equipos van a mostrar «un agente que compra con límites». Nues
 
 ## Por confirmar antes de grabar
 
-- [ ] Formato de la Pitch URL en HackRadar (video o diapositivas) y hora límite.
+- [x] Formato: video de máximo 3 minutos, en español. Cierre: domingo 12:00 hora Colombia.
+- [ ] Agregar 10 segundos de stack: FastAPI, React, motor con pruebas, Jev como segunda revisión.
+- [ ] Revisar que el guion use las palabras de Belo («presupuesto», «me pregunte», «porcentaje de cada ingreso»).
 - [ ] Cifra pública de vendedores de Dropi; si no hay, se dice «miles», sin número.
 - [ ] Comisión de Belo para comercios y condiciones de referidos ([belo.md](belo.md)): preguntarlo a los mentores de Belo.
 - [ ] La demo dice «Belo simulado» con una frase corta.

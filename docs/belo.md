@@ -31,7 +31,7 @@ Datos que nos sirven:
 - Lema del producto: hacer todo desde una sola app, «cobrar, ahorrar, pagar, transferir».
 - Aclaran que no dan recomendación financiera. Nuestro agente tampoco: ejecuta reglas de la persona, no aconseja inversiones.
 
-Dónde opera: cuentas personales con documento de Argentina, Bolivia, Brasil, Chile, Colombia, Ecuador, México, Panamá, Paraguay, Perú, República Dominicana, Uruguay y Venezuela. Casi todas las funciones están en todos; la tarjeta, el pago de servicios y el retiro en efectivo solo en Argentina. La compra automática y las compras en tiendas virtuales están en los trece.
+Dónde opera: cuentas personales con documento de Argentina, Bolivia, Brasil, Chile, Colombia, Ecuador, México, Panamá, Paraguay, Perú, República Dominicana, Uruguay y Venezuela. Casi todas las funciones están en todos; el pago de servicios y el retiro en efectivo solo en Argentina. Tarjetas: la Mastercard local es de Argentina; la tarjeta **Lux** es global (emitida en Puerto Rico, según la sesión del sponsor). La compra automática y las compras en tiendas virtuales están en los trece.
 
 Ojo: **Belo no es Belvo.** Belvo es otra empresa (open finance, México). Al buscar documentación se mezclan.
 
@@ -43,7 +43,7 @@ Ojo: **Belo no es Belvo.** Belvo es otra empresa (open finance, México). Al bus
 | Belo ya tiene «Compra automática» (ahorro programado) | **Choque de nombres.** En nuestra UI y en el pitch, la compra sin pedir permiso se llama «autorización previa», no «compra automática» |
 | La Compra automática se pausa si no hay saldo | Es el mismo principio de nuestro cupo: el saldo manda. Buen puente para el pitch: «lo que Belo ya hace para ahorrar, llevado a un agente que también paga» |
 | Los ingresos del exterior llegan desde PayPal, Payoneer, Wise, Deel | Los ingresos de la demo llevan esos orígenes: se siente real |
-| La tarjeta solo existe en Argentina | No apoyamos la demo en la tarjeta; el pago sale del saldo de la alcancía |
+| La tarjeta local es de Argentina; la Lux es global | La demo paga desde el saldo de la alcancía; la tarjeta del agente (con controles) queda como visión sobre la Lux y la API de tarjetas |
 | Compra automática de dólares digitales como ahorro | Extra natural: que una alcancía del reparto («ahorro») se convierta a dólares digitales |
 
 ## Problemas que resuelve (el ángulo del pitch)
@@ -138,3 +138,17 @@ Fuentes: páginas de link de pago de Mercado Pago Colombia y México; guías de 
 ### Dropi
 
 Países según el selector de dropi.co/registrate: 11 en Latinoamérica (Colombia, México, Panamá, Ecuador, Perú, Chile, Paraguay, Venezuela, Argentina, Guatemala, Costa Rica) y 11 en Europa. **Comparte 9 con Belo:** todos los de Latinoamérica menos Guatemala y Costa Rica.
+
+## Lo que dijo Belo en la sesión del sponsor (28-nov)
+
+Resumen de la transcripción (no se sube: tiene nombres de participantes).
+
+- **Cifras:** 3,6 millones de usuarios registrados, unos 2,5 millones verificados, 110 millones de transacciones, 810.000 tarjetas. Fundada en 2021 en Argentina; inversión de Tether.
+- **Productos:** cuenta virtual en USD y EUR; cambio entre monedas latinoamericanas sin comisión; envíos a más de 50 países; tarjeta Lux; QR y Pix; USDT/USDC con rendimiento «hasta el 10 %»; transferencias internas por belotag; «compra automática» (ahorro periódico); gift cards. Existe un **link de pago** para recibir dólares desde EE. UU. con Cash App, sin costo.
+- **MCP:** primera versión, «un enchufe»: transferencias, saldos y análisis de movimientos. No se mencionaron webhooks, cobros a terceros, alcancías, aprobaciones ni comisiones de comercio. Documentación en Notion dentro de HackRadar (pide belotag y KYC).
+- **Ideas que Belo dijo querer:** un agente de suscripciones y tarjetas que detecte «un cobro raro» y la congele; ayudar a freelancers a cobrar, guardar lo de impuestos y gastos fijos; «separa un porcentaje de cada ingreso»; un agente que paga compras o servicios «dentro de un presupuesto… y si necesita más me pregunte». Buscan «personas y negocios» cuyo «dinero vive entre fronteras»; «no buscamos ser un pasamanos». Copiar lo que Belo ya tiene «no es innovador».
+
+**Qué cambia para nosotros:**
+- El reparto y la compra con presupuesto y aprobación responden casi literalmente a lo que Belo pidió. Son el centro del pitch.
+- La skill de ventas se presenta como **cobrar ventas entre fronteras** (compradores en otros países), no como dropshipping en sí, para quedar en el foco de Belo y lejos del otro reto («Plata sin fronteras»).
+- El link de pago real hoy es para dólares desde EE. UU.; el nuestro para compradores latinoamericanos es simulado y es roadmap.
