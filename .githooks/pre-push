@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CONFIAVANZ - hook pre-push (control LOCAL).
+# Hook pre-push (control LOCAL).
 #
 # Que hace, antes de que git envie nada:
 #   1. Bloquea el push directo a main o master (incluido borrarlas), salvo que
@@ -8,10 +8,9 @@
 #      git entrega por stdin), con --redact para no imprimir el secreto.
 #   3. Si gitleaks no esta instalado, FALLA CERRADO: no deja pasar sin escanear.
 #
-# LIMITE HONESTO (plan gratis de GitHub): esto NO es proteccion de rama. Vive en
-# la maquina de quien empuja y se salta a proposito con `git push --no-verify` o
-# borrando el hook. Los repos privados del plan gratis no tienen reglas de rama
-# ni escaneo de secretos en el servidor; este hook y el job de CI son lo que hay.
+# LIMITE: esto NO es proteccion de rama. Vive en la maquina de quien empuja y se
+# salta a proposito con `git push --no-verify` o borrando el hook. La proteccion
+# real es la regla de rama en GitHub y el job de CI.
 #
 # Instalacion (directa, NO via la etapa pre-push de pre-commit: esta solo entrega
 # a los hooks la primera referencia y nunca corre al borrar una rama):

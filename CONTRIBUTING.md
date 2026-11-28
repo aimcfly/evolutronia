@@ -9,8 +9,18 @@ git clone https://github.com/aimcfly/evolutronia.git
 cd evolutronia
 pip install pre-commit        # o: uv tool install pre-commit
 pre-commit install            # desde aquí ningún commit pasa sin lint ni escaneo de secretos
-cp .githooks/pre-push .git/hooks/pre-push   # bloquea el push directo a main
 ```
+
+Opcional, si tienes [gitleaks](https://github.com/gitleaks/gitleaks) instalado: `cp .githooks/pre-push .git/hooks/pre-push` bloquea el push directo a `main` y escanea secretos antes de subir. Sin gitleaks ese hook no deja subir nada, así que no lo copies si no lo tienes.
+
+### Cuida tu máquina y tus datos
+
+Trabajamos entre personas que apenas nos conocemos, en un repo público:
+
+- Sube solo archivos de este proyecto. Nada de otras carpetas de tu computador.
+- Usa el correo privado de GitHub en tus commits: `git config user.email "ID+usuario@users.noreply.github.com"` (lo ves en GitHub → Settings → Emails).
+- Revisa un PR antes de correr su código, sobre todo si cambia `package.json`, `pyproject.toml`, `.github/`, `.pre-commit-config.yaml`, `.claude/` o `AGENTS.md`. Una dependencia nueva se justifica en el PR.
+- No pegues claves ni datos de tu cuenta de Belo en Discord, en issues ni en PR.
 
 Si vas a usar claves (son opcionales), crea un archivo `.env` en la raíz con las variables de `docs/configuracion.md`. El `.env` nunca se sube.
 

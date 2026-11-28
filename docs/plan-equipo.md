@@ -1,88 +1,214 @@
-# Plan del equipo
+# Plan de trabajo
 
-Quién hace qué, en qué orden y contra qué se integra. Reglas de ramas y PR: [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
+Todo lo que hay que hacer para llegar a un prototipo funcional y a los entregables del reto: qué frentes hay, quién lleva cada uno, en qué orden y cómo sabemos que terminó. Reglas de ramas y PR: [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 
-## Reparto
+## 1. Qué entregamos
 
-Cada persona es dueña de sus carpetas. Así cuatro personas con sus agentes no se pisan.
+El reto pide tres cosas; sumamos lo que conviene tener listo.
 
-| Quién | Paquete | Carpetas propias |
+| Entregable | Qué es | Responsable |
 |---|---|---|
-| **James** | Motor de decisiones y reparto de ingresos | `backend/src/evolutronia/domain/`, `adapters/outbound/puntuador/`, `docs/` |
-| **Jose** | Backend: API, base de datos, Belo simulado | `adapters/inbound/http/`, `adapters/outbound/persistence/`, `adapters/outbound/belo/`, `application/use_cases/` |
-| **Chiara** | Frontend + líder de PR | `frontend/` |
-| **Dev 4** | Capa de agente y datos de demo | `adapters/outbound/llm/`, `adapters/outbound/catalogo/`, datos sembrados, guion de demo |
+| **Demo** | El agente ejecutando al menos una operación de punta a punta, con sus reglas y su explicación. Mostramos dos: un reparto y una compra | Todos; la conduce quien presente |
+| **Repositorio público** | Este repo, con README que explique qué es y cómo correrlo | James |
+| **Pitch** | Problema, solución, para quién, por qué Belo lo puede llevar a producto | Socio de James, con el equipo |
+| Video de respaldo | La demo grabada, por si falla algo en vivo | Dev 4 |
+| Belotag | Quien tenga cuenta en Belo registra su belotag en «Equipos» de HackRadar | Cada quien |
+| Construye en Público (reto extra) | Contar en redes lo que vamos construyendo | Quien quiera; opcional |
+
+## 2. Qué significa «prototipo funcional»
+
+Está listo cuando una persona que no es del equipo puede, en el navegador y sin ayuda:
+
+1. Ver su saldo y sus alcancías.
+2. Crear el agente, darle cupo y ponerle reglas.
+3. Registrar un ingreso, ver la propuesta de reparto con su explicación y aprobarla con el código.
+4. Pedir una compra, ver los candidatos con su % y sus razones, y aprobarla.
+5. Ver que el cupo bajó y que cada movimiento quedó explicado en el historial.
+6. Intentar una compra que supera el cupo y ver que el agente la rechaza y explica por qué.
+
+Y además: funciona **sin ninguna clave y sin internet**, los datos sobreviven a reiniciar el servidor, y las verificaciones automáticas están en verde.
+
+## 3. Los frentes de trabajo
+
+### 3.1 Motor de decisiones — James
+
+El cerebro: código puro, sin base de datos ni red. Mapa completo en [`motor-decisiones.md`](motor-decisiones.md).
+
+- Filtros duros (cupo, topes, categoría, marca, moneda), cada uno con su razón.
+- Puntuador por reglas: requisitos, historial de compras, preferencias.
+- Control financiero del mes y veredicto (`EJECUTAR`, `PEDIR_APROBACION`, `RECHAZAR`).
+- Reparto de un ingreso por prioridad.
+- Puntuador con modelo de decisión (Jev), según [`consultas-modelo-decision.md`](consultas-modelo-decision.md).
+
+### 3.2 Backend — Jose
+
+Flask. Traduce el contrato ([`contrato-api.yaml`](contrato-api.yaml)) a casos de uso.
+
+- Casos de uso: crear agente, asignar cupo, cambiar reglas, solicitar compra, aprobar, rechazar, registrar ingreso, guardar plan de reparto, listar operaciones y movimientos.
+- Flujo de aprobación: código de un solo uso, vencimiento a los 15 minutos, intentos limitados, revalidación antes de pagar, idempotencia.
+- Errores con el formato del contrato y validación de toda entrada.
+
+### 3.3 Base de datos — Jose
+
+SQLite con SQLAlchemy (cero instalación; pasa a Postgres cambiando una URL). Tablas:
+
+| Tabla | Guarda | Notas |
+|---|---|---|
+| `agentes` | nombre, alcancía asociada, reglas | Las reglas como columnas, no como texto libre |
+| `alcancias` | nombre, saldo en centavos, moneda | Incluye la del agente (`agente:<id>`) y el saldo principal |
+| `planes_reparto` | renglones ordenados: alcancía, tipo (fijo o porcentaje), valor | El orden es la prioridad |
+| `ingresos` | monto, concepto, fecha | Para la situación del mes |
+| `solicitudes` | qué se pidió, requisitos, decisión y razones | La decisión se guarda tal como salió del motor |
+| `operaciones` | tipo (compra o reparto), monto, estado, código (guardado como hash), vencimiento, clave de idempotencia | Clave de idempotencia única |
+| `movimientos` | operación, monto, fecha, explicación | Solo se insertan; nunca se editan ni se borran |
+
+Toda la plata en centavos enteros. Un comando crea las tablas y otro carga los datos de demostración.
+
+### 3.4 Integración con Belo — Jose (simulado) y Dev 4 (real, extra)
+
+- **Belo simulado**: saldo principal, alcancías, mover plata, pagar. Se comporta como el MCP real descrito en [`belo.md`](belo.md), incluida la aprobación con código.
+- **Extra**: adaptador al MCP real, solo consultas (saldos, movimientos, alcancías). Nunca operaciones: las cuentas tienen plata real.
+
+### 3.5 Frontend — Chiara
+
+React + Vite + TypeScript. Empieza contra respuestas de ejemplo del contrato, sin esperar al backend.
+
+| Pantalla | Qué muestra |
+|---|---|
+| Inicio | Saldo principal, alcancías, cupo del agente, lo último que pasó |
+| Agente | Crear agente, darle cupo, editar reglas |
+| Pedir compra | Formulario (y chat, si llega); candidatos con % y razones; veredicto y explicación |
+| Bandeja de aprobación | Operaciones pendientes, «correo simulado» con el código, cuenta regresiva, aprobar o rechazar |
+| Finanzas | Plan de reparto, registrar ingreso, propuesta de reparto |
+| Historial | Movimientos con su explicación |
+
+Además: estados de carga, de error y vacíos; que se vea bien en el proyector y en un celular.
+
+### 3.6 Capa de agente (IA) — Dev 4
+
+- **Explicador**: convierte las razones del motor en un texto simple. Primero por plantilla (siempre funciona); después con modelo, que solo mejora la redacción y no toca cifras.
+- **Orquestador**: `/chat` que convierte «necesito un cargador…» en una solicitud. Usa los mismos casos de uso que el formulario; no tiene permisos extra.
+
+### 3.7 Catálogo y datos de demostración — Dev 4
+
+- Catálogo simulado de ~40 productos (electrónica y componentes), con casos trampa: uno casi igual pero incompatible, uno con instrucciones al agente en el título, uno de marca vetada, uno con título que contradice su ficha.
+- Datos sembrados para la historia de [`ideas.md`](ideas.md) y un comando para dejar la demo como nueva.
+
+### 3.8 Pruebas y calidad — cada quien en lo suyo
+
+- Motor: pruebas primero. Casos obligatorios en `motor-decisiones.md`.
+- Backend: una prueba por endpoint del camino feliz, más los casos de plata: código vencido, doble aprobación, cupo insuficiente.
+- Frontend: pruebas de utilidades y del cliente de la API.
+- De punta a punta: el guion de la sección 2, hecho a mano antes de cada integración a `main` importante.
+
+### 3.9 Seguridad — James, con todos
+
+Reglas y amenazas en [`seguridad.md`](seguridad.md). Tareas concretas:
+
+- Prueba de que un título con instrucciones no cambia el veredicto.
+- Prueba de que ningún dato de la persona viaja al modelo de decisión.
+- Revisión de seguridad antes de la entrega.
+- Ninguna clave en el repo: gitleaks en cada commit y en CI.
+
+### 3.10 Repo, CI y documentación — James
+
+- Protección de `main`, CI en verde, README final con capturas.
+- Mantener el contrato y los documentos al día con lo que realmente se construyó.
+
+### 3.11 Pitch, demo y video — Socio de James y Dev 4
+
+- Guion de 3 a 5 minutos: problema → historia de Jose → demo → por qué Belo lo puede usar mañana → qué sigue.
+- Ensayo con cronómetro. Video de respaldo grabado.
+- Diapositivas mínimas: el ciclo de la plata, las tres exigencias del reto y cómo las cumplimos, el mapa a los productos de Belo.
+
+## 4. Quién lleva qué
+
+| Quién | Frentes | Carpetas propias |
+|---|---|---|
+| **James** | Motor (3.1), seguridad (3.9), repo y documentación (3.10) | `backend/src/evolutronia/domain/`, `adapters/outbound/puntuador/`, `docs/` |
+| **Jose** | Backend (3.2), base de datos (3.3), Belo simulado (3.4) | `adapters/inbound/http/`, `adapters/outbound/persistence/`, `adapters/outbound/belo/`, `application/use_cases/` |
+| **Chiara** | Frontend (3.5) y aprobación de PR | `frontend/` |
+| **Dev 4** | Capa de agente (3.6), catálogo y datos (3.7), demo y video (3.11) | `adapters/outbound/llm/`, `adapters/outbound/catalogo/`, datos sembrados |
 
 Compartido (se cambia por PR corto y avisando): `docs/contrato-api.yaml`, `domain/models.py`, `application/ports.py`.
 
-Si el Dev 4 no se suma: Jose toma el orquestador conversacional, James el catálogo y los datos sembrados, y el adaptador MCP real se descarta. El pitch lo lleva el socio de James.
+Si el Dev 4 no se suma: Jose toma el orquestador, James el catálogo, los datos sembrados y el explicador por plantilla, Chiara graba el video, y el adaptador MCP real se descarta.
 
-## Tareas por persona
+## 5. Tareas en orden
 
-Cada tarea es una rama y un PR. Están en orden.
+Cada tarea es una rama y un PR.
 
-### James — motor (`feat/motor-…`)
+### James
 
-1. `motor-filtros`: filtros duros con sus razones (cupo, topes, categoría, marca, moneda). Pruebas primero.
-2. `motor-coincidencia`: puntuador por reglas (requisitos, historial, preferencias).
-3. `motor-veredicto`: control financiero + veredicto. Con esto `decidir()` está completo.
-4. `motor-reparto`: `repartir(ingreso, plan)` con la prueba de que la suma cuadra al centavo.
-5. `motor-jev`: puntuador por modelo de decisión detrás del puerto, con caché, tope de consultas y caída a reglas.
+1. `feat/motor-filtros`: filtros duros con sus razones. Pruebas primero.
+2. `feat/motor-coincidencia`: puntuador por reglas.
+3. `feat/motor-veredicto`: control financiero y veredicto. Con esto `decidir()` está completo.
+4. `feat/motor-reparto`: `repartir(ingreso, plan)`, con la prueba de que la suma cuadra al centavo.
+5. `feat/motor-jev`: puntuador con modelo de decisión, con lista blanca de datos, caché, tope de consultas y caída a reglas.
+6. `docs/readme-final`: README con capturas y cómo correr la demo.
 
-### Jose — backend (`feat/api-…`, `feat/belo-…`)
+### Jose
 
-1. `belo-simulado`: `BeloGateway` en memoria con saldo, alcancías, mover, pagar idempotente.
-2. `api-persistencia`: modelos SQLAlchemy y repositorios (agentes, operaciones, movimientos, finanzas).
-3. `api-agentes`: crear agente, ver, cambiar reglas, asignar cupo.
-4. `api-solicitudes`: caso de uso `solicitar_compra` (al inicio con un motor de mentira que siempre pide aprobación; luego se enchufa el real).
-5. `api-aprobaciones`: aprobar y rechazar, con código, vencimiento, revalidación e idempotencia.
-6. `api-finanzas`: plan de reparto, registrar ingreso, propuesta y su aprobación.
+1. `feat/belo-simulado`: saldo, alcancías, mover, pagar idempotente.
+2. `feat/api-persistencia`: tablas y repositorios.
+3. `feat/api-agentes`: crear agente, ver, cambiar reglas, asignar cupo.
+4. `feat/api-solicitudes`: `solicitar_compra` (al inicio con un motor de mentira que siempre pide aprobación; luego se enchufa el real).
+5. `feat/api-aprobaciones`: aprobar y rechazar, con código, vencimiento, revalidación e idempotencia.
+6. `feat/api-finanzas`: plan de reparto, registrar ingreso, propuesta y su aprobación.
 
-### Chiara — frontend (`feat/ui-…`)
+### Chiara
 
-Arranca contra respuestas de ejemplo del contrato; no espera al backend.
+1. `feat/ui-base`: estructura, navegación, cliente de la API con los tipos del contrato, respuestas de ejemplo.
+2. `feat/ui-agente`: crear agente, cupo y reglas.
+3. `feat/ui-compra`: pedir compra, candidatos, veredicto y explicación.
+4. `feat/ui-bandeja`: pendientes, correo simulado, aprobar y rechazar.
+5. `feat/ui-finanzas`: plan de reparto, ingreso, propuesta, alcancías.
+6. `feat/ui-historial`: movimientos explicados. Y la pantalla de inicio.
 
-1. `ui-base`: estructura, navegación, cliente de la API con tipos del contrato, respuestas de ejemplo.
-2. `ui-agente`: crear agente, cupo y reglas.
-3. `ui-compra`: pedir compra; candidatos con % y razones; veredicto y explicación.
-4. `ui-bandeja`: operaciones pendientes, «correo simulado» con el código, aprobar y rechazar, cuenta regresiva.
-5. `ui-finanzas`: plan de reparto, registrar ingreso, propuesta de reparto, alcancías.
-6. `ui-historial`: movimientos explicados.
+### Dev 4
 
-### Dev 4 — agente y demo (`feat/agente-…`, `feat/catalogo-…`)
+1. `feat/catalogo-simulado`: el JSON de productos con sus casos trampa.
+2. `feat/agente-explicador`: explicaciones por plantilla; luego versión con modelo.
+3. `feat/demo-datos`: datos sembrados y comando para reiniciar la demo.
+4. `feat/agente-orquestador`: `/chat`.
+5. `docs/guion-demo`: guion del pitch y de la demo; video de respaldo.
+6. Extra: `feat/belo-mcp`, adaptador real de solo consulta.
 
-1. `catalogo-simulado`: JSON con ~40 productos (electrónica y componentes), incluidos casos trampa: uno casi igual pero incompatible, uno con instrucciones en el título, uno de marca vetada.
-2. `agente-explicador`: explicaciones por plantilla a partir de las razones; después, versión con modelo que solo mejora la redacción.
-3. `agente-orquestador`: `/chat` que convierte lenguaje natural en una solicitud usando los mismos casos de uso.
-4. `demo-datos`: datos sembrados para la historia de `ideas.md` y un comando para reiniciar la demo.
-5. `demo-guion`: guion del pitch y de la demo; video de respaldo.
-6. Extra: `belo-mcp`, adaptador real de solo consulta.
-
-## Fases
+## 6. Fases
 
 | Fase | Duración | Qué debe quedar | Señal de que terminó |
 |---|---|---|---|
 | 0 · Base | hecha | Repo, estructura, contrato, CI, documentación | Todos clonan y corren las verificaciones en verde |
-| 1 · En paralelo | 8–10 h | Cada quien avanza sus tareas 1 a 3 | Motor completo con pruebas; API responde con datos reales; UI navegable con ejemplos |
-| 2 · Integración | 3–4 h | UI ↔ API ↔ motor ↔ Belo simulado | Una compra aprobada y un reparto aprobado, de punta a punta, en el navegador |
+| 1 · En paralelo | 8–10 h | Cada quien avanza sus tareas 1 a 3 | Motor completo con pruebas; API responde con datos guardados; UI navegable con ejemplos |
+| 2 · Integración | 3–4 h | UI ↔ API ↔ motor ↔ Belo simulado | Los puntos 3, 4 y 5 de la sección 2, en el navegador |
 | 3 · Demo y pitch | 3–4 h | Datos sembrados, guion, video de respaldo, README final | Tres personas distintas hacen la demo sin ayuda |
-| Extras | si sobra | Jev en vivo, MCP real de consulta, conversión de monedas, compras recurrentes, despliegue | — |
+| Extras | si sobra | Jev en vivo, chat, MCP real de consulta, conversión de monedas, compras recurrentes | — |
 
 **Punto de control al final de la fase 1:** 15 minutos en Discord. Cada quien muestra lo suyo funcionando. Si algo va atrasado, se recorta alcance ahí, no al final.
 
-## Qué se recorta primero si falta tiempo
+## 7. Qué se recorta primero si falta tiempo
 
 1. `/chat` (queda el formulario).
 2. Modelo de decisión en vivo (queda el puntuador por reglas).
-3. Pantalla de plan de reparto editable (queda un plan sembrado).
+3. Plan de reparto editable (queda un plan sembrado).
 4. Modo automático en la UI (queda la aprobación).
 
-Lo que **no** se recorta: una compra y un reparto completos, con reglas, aprobación y explicación. Eso es el reto.
+Lo que **no** se recorta: un reparto y una compra completos, con reglas, aprobación y explicación. Eso es el reto.
 
-## Cómo usar los agentes de IA
+## 8. Lista de entrega
+
+- [ ] Los seis puntos de la sección 2 funcionan en una máquina recién clonada.
+- [ ] CI en verde en `main`.
+- [ ] README: qué es, cómo se corre, cómo cumple el reto, capturas.
+- [ ] Ninguna clave ni dato personal en el repo ni en su historial.
+- [ ] Revisión de seguridad hecha.
+- [ ] Guion ensayado con cronómetro y video de respaldo grabado.
+- [ ] Proyecto cargado en HackRadar con el enlace al repo; belotags registrados.
+
+## 9. Cómo usar los agentes de IA
 
 - Antes de pedirle código a tu agente, dale `AGENTS.md`: ahí está el contexto del reto, la arquitectura y las reglas.
 - Pídele una tarea de la lista, no «haz el backend». Una tarea, una rama, un PR.
 - En `domain/`, pídele primero la prueba y luego el código.
 - Revisa lo que genera antes de abrir el PR. Quien abre el PR responde por ese código.
-- Si tu agente quiere tocar una carpeta de otra persona, detente y avisa.
+- Si tu agente quiere tocar una carpeta de otra persona, o instalar una dependencia nueva, detente y avisa.
