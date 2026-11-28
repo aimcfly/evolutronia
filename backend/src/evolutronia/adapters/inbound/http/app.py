@@ -20,6 +20,38 @@ from evolutronia.application.ports import BeloGateway, RepositorioAgentes
 from evolutronia.domain.models import Dinero
 
 
+async def agent_error(
+    request: Request,
+    exc: AgentError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status,
+        content={
+            "error": {
+                "codigo": exc.code,
+                "mensaje": exc.message,
+            }
+        },
+    )
+
+
+async def validation_error(
+    request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+    code = "REGLAS_INVALIDAS" if request.url.path.endswith("/reglas") else "DATOS_INVALIDOS"
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "codigo": code,
+                "mensaje": "Los datos enviados no son válidos.",
+            }
+        },
+    )
+
+
 def crear_app(
     *,
     belo: BeloGateway | None = None,
@@ -40,37 +72,11 @@ def crear_app(
         repositorio_agentes,
     )
 
-    @app.exception_handler(AgentError)
-    async def agent_error(
-        request: Request,
-        exc: AgentError,
-    ) -> JSONResponse:
-        return JSONResponse(
-            status_code=exc.status,
-            content={
-                "error": {
-                    "codigo": exc.code,
-                    "mensaje": exc.message,
-                }
-            },
-        )
-
-    @app.exception_handler(RequestValidationError)
-    async def validation_error(
-        request: Request,
-        exc: RequestValidationError,
-    ) -> JSONResponse:
-        code = "REGLAS_INVALIDAS" if request.url.path.endswith("/reglas") else "DATOS_INVALIDOS"
-
-        return JSONResponse(
-            status_code=422,
-            content={
-                "error": {
-                    "codigo": code,
-                    "mensaje": "Los datos enviados no son válidos.",
-                }
-            },
-        )
+    app.add_exception_handler(AgentError, agent_error)
+    app.add_exception_handler(
+        RequestValidationError,
+        validation_error,
+    )
 
     app.include_router(salud.router)
     app.include_router(agentes.router)
