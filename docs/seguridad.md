@@ -35,14 +35,26 @@ Datos: solo de demostración. No hay datos reales de personas ni cuentas reales 
 | Doble cobro por reintento o doble clic | Regla 5 | Dos aprobaciones seguidas = un movimiento |
 | Aprobar una operación vieja | Vencimiento + revalidación | Código vencido responde 410 |
 | Adivinar el código | Un solo uso, intentos limitados | Tras N intentos fallidos la operación se anula |
-| Cambiar reglas por la API haciéndose pasar por la persona | Fuera del MVP: no hay login (usuario único de demo). **Antes de exponerlo a internet hace falta autenticación real** | — |
+| Cambiar reglas por la API haciéndose pasar por la persona | En la demo pública cualquiera puede: son datos de demostración y se reinician. **Con datos o plata reales hace falta autenticación** | — |
 | Clave filtrada en un commit | `.gitignore`, gitleaks en pre-commit y en CI | Control negativo con un secreto falso |
 
 ## Lo que el MVP no tiene (dicho sin adornos)
 
-- **No hay autenticación.** Es una demo local con un usuario sembrado. No se despliega abierto a internet así.
+- **No hay autenticación.** La versión pública es una demo con datos simulados: cualquiera con el enlace puede usarla. Por eso corre en modo demostración (abajo).
 - El `codigo_demo` viaja en la respuesta de la API para simular el correo de Belo. En un producto real ese código nunca sale por la API.
 - No hay límite de peticiones ni registro de auditoría firmado.
+
+## Versión pública (Demo URL)
+
+El enlace será público y lo verá gente que no conocemos. Reglas:
+
+1. `BELO_ADAPTADOR=simulado`. Nunca el MCP real.
+2. Sin `ANTHROPIC_API_KEY` ni `TYPESAFE_API_KEY`, y `JEV_MODO=apagado`: nadie puede gastar créditos del equipo.
+3. Flask sin modo de depuración. Los errores devuelven el formato del contrato, nunca trazas internas.
+4. Límite de peticiones por visitante.
+5. Botón «reiniciar demo» y reinicio automático de los datos cada cierto tiempo, por si alguien deja la demo rota o escribe algo ofensivo.
+6. Las variables se configuran en el panel del proveedor, nunca en el repo.
+7. Revisión de seguridad antes de compartir el enlace.
 
 ## Si se filtra una clave
 

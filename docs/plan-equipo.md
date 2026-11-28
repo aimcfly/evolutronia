@@ -8,10 +8,10 @@ El reto pide tres cosas; sumamos lo que conviene tener listo.
 
 | Entregable | Qué es | Responsable |
 |---|---|---|
-| **Demo** | El agente ejecutando al menos una operación de punta a punta, con sus reglas y su explicación. Mostramos dos: un reparto y una compra | Todos; la conduce quien presente |
+| **Demo (URL)** | Enlace a la app funcionando en internet, en modo demostración: datos simulados, sin claves, con botón para reiniciar. Muestra un reparto y una compra de punta a punta | Jose (despliegue), James (seguridad) |
+| **Video de la demo (URL)** | La demo grabada en 2–3 minutos, en un enlace no listado. Es el respaldo si la app en línea falla y lo que ve un jurado con poco tiempo | Dev 4 |
+| **Pitch (URL)** | Problema, solución, para quién, por qué Belo lo puede llevar a producto. Confirmar en HackRadar si piden diapositivas o video | Socio de James, con el equipo |
 | **Repositorio público** | Este repo, con README que explique qué es y cómo correrlo | James |
-| **Pitch** | Problema, solución, para quién, por qué Belo lo puede llevar a producto | Socio de James, con el equipo |
-| Video de respaldo | La demo grabada, por si falla algo en vivo | Dev 4 |
 | Belotag | Quien tenga cuenta en Belo registra su belotag en «Equipos» de HackRadar | Cada quien |
 | Construye en Público (reto extra) | Contar en redes lo que vamos construyendo | Quien quiera; opcional |
 
@@ -115,7 +115,15 @@ Reglas y amenazas en [`seguridad.md`](seguridad.md). Tareas concretas:
 - Protección de `main`, CI en verde, README final con capturas.
 - Mantener el contrato y los documentos al día con lo que realmente se construyó.
 
-### 3.11 Pitch, demo y video — Socio de James y Dev 4
+### 3.11 Versión pública (Demo URL) — Jose, con James
+
+- Un solo enlace: Flask sirve también el frontend ya compilado, así no hay dos servicios ni problemas de CORS.
+- Modo demostración obligatorio: Belo simulado, sin claves de modelos (nadie puede gastar nuestros créditos), datos sembrados y botón «reiniciar demo».
+- Sin modo de depuración y sin mostrar errores internos. Límite de peticiones.
+- El proveedor se elige en la fase 3, priorizando uno gratis que no tarde en despertar cuando el jurado abra el enlace. Se verifica antes en su documentación vigente.
+- Prueba final: abrir el enlace desde un celular, sin sesión iniciada, y hacer la demo completa.
+
+### 3.12 Pitch, demo y video — Socio de James y Dev 4
 
 - Guion de 3 a 5 minutos: problema → historia de Jose → demo → por qué Belo lo puede usar mañana → qué sigue.
 - Ensayo con cronómetro. Video de respaldo grabado.
@@ -145,7 +153,8 @@ Cada tarea es una rama y un PR.
 3. `feat/motor-veredicto`: control financiero y veredicto. Con esto `decidir()` está completo.
 4. `feat/motor-reparto`: `repartir(ingreso, plan)`, con la prueba de que la suma cuadra al centavo.
 5. `feat/motor-jev`: puntuador con modelo de decisión, con lista blanca de datos, caché, tope de consultas y caída a reglas.
-6. `docs/readme-final`: README con capturas y cómo correr la demo.
+6. `docs/readme-final`: README con capturas, cómo correr la demo y los tres enlaces.
+7. Revisión de seguridad de la versión pública antes de compartir el enlace.
 
 ### Jose
 
@@ -155,6 +164,7 @@ Cada tarea es una rama y un PR.
 4. `feat/api-solicitudes`: `solicitar_compra` (al inicio con un motor de mentira que siempre pide aprobación; luego se enchufa el real).
 5. `feat/api-aprobaciones`: aprobar y rechazar, con código, vencimiento, revalidación e idempotencia.
 6. `feat/api-finanzas`: plan de reparto, registrar ingreso, propuesta y su aprobación.
+7. `chore/deploy-demo`: la versión pública en modo demostración (sección 3.11).
 
 ### Chiara
 
@@ -171,7 +181,7 @@ Cada tarea es una rama y un PR.
 2. `feat/agente-explicador`: explicaciones por plantilla; luego versión con modelo.
 3. `feat/demo-datos`: datos sembrados y comando para reiniciar la demo.
 4. `feat/agente-orquestador`: `/chat`.
-5. `docs/guion-demo`: guion del pitch y de la demo; video de respaldo.
+5. `docs/guion-demo`: guion del pitch y de la demo; video de la demo subido como enlace no listado.
 6. Extra: `feat/belo-mcp`, adaptador real de solo consulta.
 
 ## 6. Fases
@@ -194,6 +204,7 @@ Cada tarea es una rama y un PR.
 | Sábado 9:00 p. m. / 11:00 p. m. | Punto de control en Discord (15 min) |
 | Sábado noche a domingo 6:00 a. m. / 8:00 a. m. | Fase 2: integración, y tareas 4 a 6 de quien pueda |
 | Domingo 6:00 a 8:30 a. m. / 8:00 a 10:30 a. m. | Fase 3: datos sembrados, ensayo, video de respaldo, README |
+| Domingo 8:00 a. m. / 10:00 a. m. | Demo (URL), video y Pitch (URL) listos y probados desde otro equipo |
 | Domingo 8:30 a. m. / 10:30 a. m. | **Congelamos**: solo arreglos de la demo. Nada nuevo entra a `main` |
 | Domingo 9:30 a. m. / 11:30 a. m. | Proyecto cargado en HackRadar, con media hora de margen |
 
@@ -218,7 +229,9 @@ Lo que **no** se recorta: un reparto y una compra completos, con reglas, aprobac
 - [ ] Ninguna clave ni dato personal en el repo ni en su historial.
 - [ ] Revisión de seguridad hecha.
 - [ ] Guion ensayado con cronómetro y video de respaldo grabado.
-- [ ] Proyecto cargado en HackRadar con el enlace al repo; belotags registrados.
+- [ ] Demo (URL) abre desde un celular sin sesión iniciada y la demo completa funciona ahí.
+- [ ] Video de la demo y Pitch (URL) se abren para cualquiera que tenga el enlace.
+- [ ] Proyecto cargado en HackRadar con los enlaces de repo, demo y pitch; belotags registrados.
 
 ## 9. Cómo usar los agentes de IA
 

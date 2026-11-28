@@ -18,7 +18,7 @@ Una línea por decisión: qué, por qué y qué la haría cambiar. Las del equip
 | 12 | Todo modelo detrás de un puerto y con alternativa sin modelo | La demo corre sin claves; cada quien usa las suyas | — | Propuesta |
 | 13 | Un modelo nunca decide montos ni el veredicto | Seguridad y explicabilidad; ver `motor-decisiones.md` | — | Propuesta |
 | 14 | Contrato OpenAPI antes que el código | Permite a 4 personas trabajar en paralelo | — | Propuesta |
-| 15 | Sin login en el MVP (usuario de demostración) | Ahorra horas; no se despliega abierto a internet | se publica una URL | Propuesta |
+| 15 | Sin login; la versión pública (Demo URL) corre en modo demostración | El reto pide un enlace de demo. Los datos son simulados y el modo demostración no usa claves: no hay plata, datos reales ni créditos que proteger | se conecta el MCP real o datos de alguien | Propuesta |
 | 16 | Frontend con oxlint (viene en la plantilla actual de Vite) en vez de ESLint | Es el estándar de la plantilla y es más rápido | hace falta una regla que solo tenga ESLint | Propuesta |
 | 17 | Las pruebas no corren en el hook de commit del backend; sí en CI y con un comando | Cada quien instala Python distinto (uv, venv); un hook que dependa de eso se rompe | todos usan uv | Propuesta |
 | 18 | La transcripción y los PDF del reto no se suben | Tienen correos y conversación personal; el repo es público | — | Propuesta |
@@ -28,4 +28,4 @@ Una línea por decisión: qué, por qué y qué la haría cambiar. Las del equip
 ## Fases que se omiten y por qué
 
 - **ADR y PRD formales completos:** es una hackatón de pocos días; el PRD corto y esta tabla cumplen ese papel.
-- **Ataque simulado antes de lanzar:** el MVP no se expone a internet (decisión 15). Si se publica una URL, se hace antes.
+- **Ataque simulado completo:** se reemplaza por una revisión de seguridad de la versión pública antes de compartir el enlace (decisión 15). Si algún día maneja datos o plata reales, se hace el ataque simulado completo.
