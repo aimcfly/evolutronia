@@ -60,6 +60,7 @@ Cada producto tiene una página con dos precios y la invitación a Belo:
 ```
 
 - El otro medio se mantiene: no se pierde la venta de quien no quiere descargar nada.
+- **Prueba real del 28-nov:** el link de pago de Belo en pesos se paga desde una página web con el banco del comprador, sin instalar Belo ([belo.md](../belo.md#prueba-real-del-link-de-pago-28-nov)). Descargar Belo es una ventaja, no un requisito.
 - El descuento es un **descuento por pagar con Belo**, nunca un recargo al otro medio (en algunos países el recargo por medio de pago está regulado).
 - El link de pago es también el **link de referido** del vendedor.
 - Alcance: en la demo, el agente arma la página a partir del producto con una sola plantilla. Un constructor de tiendas, Shopify o un botón para cualquier sitio quedan en el pitch como visión.
@@ -91,6 +92,25 @@ sequenceDiagram
 2. El agente nunca le paga a la plataforma más que el costo pactado del producto, y solo desde la plata de esa venta.
 3. Un pago se procesa una sola vez (clave de idempotencia por pedido).
 4. Todo queda en el historial con su explicación, como las compras.
+
+## Cómo lo decide el motor
+
+`domain/ventas.py`:
+
+- `firma_valida(cuerpo, firma, secreto)`: HMAC-SHA256 del aviso, comparado en tiempo constante. Sin secreto configurado, nunca es válida.
+- `decidir_despacho(pedido, aviso, firma_ok=..., referencias_procesadas=...)`: despacha solo si todo cuadra. Devuelve el pago al proveedor y la ganancia.
+
+| Código | Cuándo | Despacha |
+|---|---|---|
+| `PAGO_CONFIRMADO` | firma válida, pedido correcto, monto suficiente | sí |
+| `PAGO_MAYOR_AL_PRECIO` | pagaron de más (se informa) | sí |
+| `FIRMA_INVALIDA` | el aviso no viene firmado por Belo | no |
+| `PEDIDO_DISTINTO` | el pago es de otro pedido | no |
+| `MONTO_INSUFICIENTE` | pagaron menos que el precio | no |
+| `MONEDA_DISTINTA` | pagaron en otra moneda | no |
+| `COSTO_SUPERA_COBRO` | el proveedor cobra más de lo que se cobró | no |
+| `PEDIDO_YA_DESPACHADO` | el pedido ya salió | no |
+| `PAGO_YA_PROCESADO` | el mismo pago llegó dos veces (no se repite nada) | no |
 
 ## Cómo se conecta con lo que ya tenemos
 
