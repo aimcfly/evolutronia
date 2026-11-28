@@ -56,7 +56,7 @@ Datos: solo de demostración. No hay datos reales de personas ni cuentas reales 
 El enlace será público y lo verá gente que no conocemos. Reglas:
 
 1. `BELO_ADAPTADOR=simulado`. Nunca el MCP real.
-2. Sin `ANTHROPIC_API_KEY` ni `TYPESAFE_API_KEY`, y `JEV_MODO=apagado`: nadie puede gastar créditos del equipo.
+2. Sin `ANTHROPIC_API_KEY`: es la clave cara y la demo no la necesita. Jev sí queda activo (`JEV_MODO=activo`), porque cada consulta cuesta fracciones de centavo y es parte de lo que mostramos, con estos límites: tope diario de consultas, límite por visitante, respuestas guardadas 24 horas, y la clave solo en el panel del proveedor. Antes de entregar se hace la demo una vez para que sus respuestas queden guardadas y el jurado las vea al instante.
 3. Flask sin modo de depuración. Los errores devuelven el formato del contrato, nunca trazas internas.
 4. Límite de peticiones por visitante.
 5. Botón «reiniciar demo» y reinicio automático de los datos cada cierto tiempo, por si alguien deja la demo rota o escribe algo ofensivo.

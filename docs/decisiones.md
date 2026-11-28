@@ -32,6 +32,9 @@ Una línea por decisión: qué, por qué y qué la haría cambiar. Las del equip
 
 | 19 | En la UI y el pitch, comprar sin pedir permiso se llama «autorización previa» | Belo ya tiene un producto llamado «Compra automática» (ahorro programado); usar el mismo nombre confunde al jurado | — | Propuesta |
 
+| 20 | Jev activo en la versión pública, con tope diario; la clave de Claude no | Jev es parte de lo que se muestra y cuesta fracciones de centavo; con tope, el peor abuso no cuesta nada relevante | aparece abuso o el costo real es otro | Propuesta |
+| 21 | Las novedades de GitHub (PR, revisiones, CI) llegan a Discord por la integración nativa de GitHub | Cero código y sin dar acceso de lectura al servidor a nadie | el equipo pide más | Propuesta |
+
 ## Fases que se omiten y por qué
 
 - **ADR y PRD formales completos:** es una hackatón de pocos días; el PRD corto y esta tabla cumplen ese papel.

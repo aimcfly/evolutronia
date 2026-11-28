@@ -9,7 +9,11 @@ tags: [transparencia, ui, propuesta]
 
 > **Propuesta de James (28-nov), pendiente de aprobar por el equipo.**
 
-Un diagrama de flujo que muestra, en porcentajes, toda la vida de la plata del mes:
+Un diagrama de flujo que muestra, en porcentajes, toda la vida de la plata del mes.
+
+![Boceto del mapa de la plata](../img/mapa-de-la-plata.png)
+
+Esquema de los datos:
 
 ```mermaid
 flowchart LR
