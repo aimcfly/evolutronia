@@ -159,6 +159,8 @@ class ReglaReparto:
     alcancia: str  # "alquiler", "impuestos", "emergencia", "agente:<id>"
     tipo: TipoAporte
     valor: int  # centavos si es FIJO; porcentaje 0-100 si es PORCENTAJE
+    # Moneda en la que se guarda (ej. "USDT" para el colchón). None = la del ingreso.
+    moneda: str | None = None
 
 
 @dataclass(frozen=True)
@@ -172,6 +174,7 @@ class AporteReparto:
     pedido: Dinero  # lo que el plan pedía
     asignado: Dinero  # lo que alcanzó
     razon: Razon
+    moneda_destino: str | None = None  # si se convierte al guardar (simulado)
 
 
 @dataclass(frozen=True)

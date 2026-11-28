@@ -508,6 +508,11 @@ components:
           type: integer
           description: Centavos si es FIJO; porcentaje 0-100 del ingreso si es PORCENTAJE.
           example: 25000
+        moneda:
+          type: string
+          nullable: true
+          description: Moneda en la que se guarda esta alcancía (ej. USDT para el colchón). Vacío = la del ingreso.
+          example: USDT
 
     PlanReparto:
       type: object
@@ -526,6 +531,10 @@ components:
         pedido: { $ref: "#/components/schemas/Dinero" }
         asignado: { $ref: "#/components/schemas/Dinero" }
         razon: { $ref: "#/components/schemas/Razon" }
+        moneda_destino:
+          type: string
+          nullable: true
+          description: Si se convierte al guardar (simulado con la API de conversión de Belo).
 
     PropuestaReparto:
       type: object
