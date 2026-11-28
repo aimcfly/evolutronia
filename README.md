@@ -71,6 +71,15 @@ No hace falta ninguna clave. Detalle en [`backend/README.md`](backend/README.md)
 | [`docs/decisiones.md`](docs/decisiones.md) | Decisiones y su porqué |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Ramas, commits y PR |
 
+## Qué es de este fin de semana y qué no
+
+Todo el código del producto (dominio, motor, API y frontend) se escribió durante la hackatón, desde el 28-nov.
+
+Reutilizamos, y lo declaramos:
+
+- La plantilla oficial de Vite para React + TypeScript (`npm create vite`).
+- Configuración de calidad de una plantilla propia del equipo, sin lógica del producto: el workflow de CI, los scripts `.github/scripts/escanear-secretos.sh` y `semgrep.sh`, el hook `.githooks/pre-push` y la configuración de pre-commit.
+
 ## Equipo
 
 James · Chiara · Jose · Fernanda

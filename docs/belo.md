@@ -31,7 +31,7 @@ Datos que nos sirven:
 - Lema del producto: hacer todo desde una sola app, «cobrar, ahorrar, pagar, transferir».
 - Aclaran que no dan recomendación financiera. Nuestro agente tampoco: ejecuta reglas de la persona, no aconseja inversiones.
 
-Dónde opera: cuentas personales con documento de Argentina, Bolivia, Brasil, Chile, Colombia, Ecuador, México, Panamá, Paraguay, Perú, República Dominicana, Uruguay y Venezuela. Casi todas las funciones están en todos; la tarjeta, el pago de servicios y el retiro en efectivo solo en Argentina. La compra automática y las compras en tiendas virtuales están en los trece.
+Dónde opera: cuentas personales con documento de Argentina, Bolivia, Brasil, Chile, Colombia, Ecuador, México, Panamá, Paraguay, Perú, República Dominicana, Uruguay y Venezuela. Casi todas las funciones están en todos; el pago de servicios y el retiro en efectivo solo en Argentina. Tarjetas: la Mastercard local es de Argentina; la tarjeta **Lux** es global (emitida en Puerto Rico, según la sesión del sponsor). La compra automática y las compras en tiendas virtuales están en los trece.
 
 Ojo: **Belo no es Belvo.** Belvo es otra empresa (open finance, México). Al buscar documentación se mezclan.
 
@@ -43,7 +43,7 @@ Ojo: **Belo no es Belvo.** Belvo es otra empresa (open finance, México). Al bus
 | Belo ya tiene «Compra automática» (ahorro programado) | **Choque de nombres.** En nuestra UI y en el pitch, la compra sin pedir permiso se llama «autorización previa», no «compra automática» |
 | La Compra automática se pausa si no hay saldo | Es el mismo principio de nuestro cupo: el saldo manda. Buen puente para el pitch: «lo que Belo ya hace para ahorrar, llevado a un agente que también paga» |
 | Los ingresos del exterior llegan desde PayPal, Payoneer, Wise, Deel | Los ingresos de la demo llevan esos orígenes: se siente real |
-| La tarjeta solo existe en Argentina | No apoyamos la demo en la tarjeta; el pago sale del saldo de la alcancía |
+| La tarjeta local es de Argentina; la Lux es global | La demo paga desde el saldo de la alcancía; la tarjeta del agente (con controles) queda como visión sobre la Lux y la API de tarjetas |
 | Compra automática de dólares digitales como ahorro | Extra natural: que una alcancía del reparto («ahorro») se convierta a dólares digitales |
 
 ## Problemas que resuelve (el ángulo del pitch)
@@ -138,3 +138,62 @@ Fuentes: páginas de link de pago de Mercado Pago Colombia y México; guías de 
 ### Dropi
 
 Países según el selector de dropi.co/registrate: 11 en Latinoamérica (Colombia, México, Panamá, Ecuador, Perú, Chile, Paraguay, Venezuela, Argentina, Guatemala, Costa Rica) y 11 en Europa. **Comparte 9 con Belo:** todos los de Latinoamérica menos Guatemala y Costa Rica.
+
+## Lo que dijo Belo en la sesión del sponsor (28-nov)
+
+Resumen de la transcripción (no se sube: tiene nombres de participantes).
+
+- **Cifras:** 3,6 millones de usuarios registrados, unos 2,5 millones verificados, 110 millones de transacciones, 810.000 tarjetas. Fundada en 2021 en Argentina; inversión de Tether.
+- **Productos:** cuenta virtual en USD y EUR; cambio entre monedas latinoamericanas sin comisión; envíos a más de 50 países; tarjeta Lux; QR y Pix; USDT/USDC con rendimiento «hasta el 10 %»; transferencias internas por belotag; «compra automática» (ahorro periódico); gift cards. Existe un **link de pago** para recibir dólares desde EE. UU. con Cash App, sin costo.
+- **MCP:** primera versión, «un enchufe»: transferencias, saldos y análisis de movimientos. No se mencionaron webhooks, cobros a terceros, alcancías, aprobaciones ni comisiones de comercio. Documentación en Notion dentro de HackRadar (pide belotag y KYC).
+- **Ideas que Belo dijo querer:** un agente de suscripciones y tarjetas que detecte «un cobro raro» y la congele; ayudar a freelancers a cobrar, guardar lo de impuestos y gastos fijos; «separa un porcentaje de cada ingreso»; un agente que paga compras o servicios «dentro de un presupuesto… y si necesita más me pregunte». Buscan «personas y negocios» cuyo «dinero vive entre fronteras»; «no buscamos ser un pasamanos». Copiar lo que Belo ya tiene «no es innovador».
+
+**Qué cambia para nosotros:**
+- El reparto y la compra con presupuesto y aprobación responden casi literalmente a lo que Belo pidió. Son el centro del pitch.
+- La skill de ventas se presenta como **cobrar ventas entre fronteras** (compradores en otros países), no como dropshipping en sí, para quedar en el foco de Belo y lejos del otro reto («Plata sin fronteras»).
+- El link de pago real hoy es para dólares desde EE. UU.; el nuestro para compradores latinoamericanos es simulado y es roadmap.
+
+## Competencia directa (investigación del 28-nov)
+
+| Competidor | Qué tiene | Qué le falta frente a Belo + nuestro agente |
+|---|---|---|
+| ARQ (antes DolarApp; nuevo nombre desde marzo de 2026, levantó US$70 millones, más de 2 millones de usuarios según la empresa) | Dólares y euros digitales (USDC), pagos internacionales con tarifa fija de US$3, tarjeta, pago de facturas | Opera en 4 países (MX, AR, CO, BR); sin agente |
+| Airtm | Saldo en USDC, cuentas personales y de negocio, recarga P2P | Sin agente ni reparto |
+| Global66 | Dólares fiat, envíos | Sin agente |
+| Lemon | Billetera cripto con tarjeta | Sin agente |
+| Nequi (Colombia) | Asistente que sugiere ahorrar | Solo sugiere; no actúa con reglas ni entre fronteras |
+| Prometeo, Belvo (MCP) | Infraestructura de «banca agéntica» para empresas | No es un producto para personas |
+
+**El hueco:** no encontramos ninguna billetera que ofrezca hoy un agente para personas que actúe con reglas entre fronteras. En el pitch se dice «ninguno lo ofrece hoy», sin afirmar más. Lo que la competencia no copia rápido: el reparto en varias monedas (el colchón en dólares que rinden) y el cobro de ventas en los 13 países de Belo.
+
+Fuentes: Infobae y El Cronista (ARQ), arqfinance.com, Global66, La República, Latam Fintech, Finextra (Prometeo), Open Banking Expo (Belvo), Latin Times (Nequi).
+
+## La app por dentro (capturas del 28-nov, versión 7.26.0)
+
+Capturas de una cuenta del equipo; no se suben porque muestran datos personales.
+
+- **Menú «Usar mi plata»:** compra automática, monedas de pago, **belopay**, cambiar monedas, comprar BTC, **tarjeta global**, **Saving pots** (las alcancías), pagar con Pix, **belo benefits**, estadías con descuento y belo air.
+- **Traer plata:** retirar de Payoneer, depositar USDT, depositar pesos colombianos.
+- **Entre fronteras:** transferencia mundial, enviar USDT, bolívares, cripto y euros. **Pagar en Latinoamérica con QR** desde el saldo: Argentina, Perú, Bolivia, Colombia y Brasil.
+- **Mi plata:** saldo total en la moneda que elija la persona. Lo disponible puede rendir: **COLt (pesos colombianos digitales) con 14,24 %**, y «hasta +14,24 %» al sumar monedas. Lo reservado va en las Saving pots.
+- **Tarjeta global:** Visa Platinum **virtual**, emitida en el exterior (compras internacionales sin impuestos), gratis, en Google Pay, hasta 3 tarjetas virtuales por año, y pide un saldo mayor a 25 USDT.
+
+**Qué usamos de esto:**
+- El colchón del reparto puede guardarse en una moneda que rinde: COLt o USDT. Es el ejemplo del pitch: «tu emergencia en COLt rinde 14 %».
+- El botón «Pagar con Belo» de la página de venta es **belopay**.
+- La tarjeta del agente es **una de las 3 tarjetas virtuales** que la persona puede pedir: una tarjeta solo para el agente, con su cupo.
+- Los beneficios para el comprador vienen de **belo benefits** (falta ver qué incluye).
+- La UI de la demo debería sentirse como Belo: fondo oscuro, acento verde menta y violeta.
+
+## Prueba real del link de pago (28-nov)
+
+James creó en la app un link de pago por COP 100.000, lo abrió y lo pagó desde su banco. Flujo observado:
+
+1. El link llega por WhatsApp y abre una **página web** de Belo, no la app.
+2. Pide nombre, cédula, correo y banco del que paga.
+3. Abre la app del banco (Bancolombia), que pide su propia validación de seguridad.
+4. Se confirma la transacción y la plata entra a Belo.
+
+**Qué significa:** en Colombia, quien paga **no necesita tener Belo**: paga desde su banco por una página web (el flujo parece PSE). Falta confirmarlo con alguien sin cuenta de Belo: que abra un link y llegue hasta el formulario, sin pagar.
+
+**Para la skill de ventas:** la gran fricción («el comprador tiene que descargar Belo») desaparece. El comprador paga desde su banco sin instalar nada, y descargar Belo pasa a ser una opción con beneficios, no un requisito. El link de pago que antes dábamos por simulado **existe de verdad para cobros en pesos**; lo que seguimos simulando es crearlo por API y recibir el aviso automático (webhook) cuando se paga.

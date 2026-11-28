@@ -17,7 +17,7 @@ El reto pide tres cosas; sumamos lo que conviene tener listo.
 |---|---|---|
 | **Demo (URL)** | Enlace a la app funcionando en internet, en modo demostración: datos simulados, sin claves, con botón para reiniciar. Muestra un reparto y una compra de punta a punta | Jose (despliegue y seguridad) |
 | **Video de la demo (URL)** | La demo grabada en 2–3 minutos, en un enlace no listado. Es el respaldo si la app en línea falla y lo que ve un jurado con poco tiempo | Chiara |
-| **Pitch (URL)** | Problema, solución, para quién, por qué Belo lo puede llevar a producto. Confirmar en HackRadar si piden diapositivas o video | James |
+| **Pitch (URL)** | **Video de máximo 3 minutos, en español** (lo preparamos para 2): problema, solución y cómo funciona. Guion en [`pitch.md`](pitch.md) | James |
 | **Repositorio público** | Este repo, con README que explique qué es y cómo correrlo | James |
 | Belotag | Quien tenga cuenta en Belo registra su belotag en «Equipos» de HackRadar | Cada quien |
 | Construye en Público (reto extra) | Contar en redes lo que vamos construyendo | Quien quiera; opcional |
@@ -221,7 +221,9 @@ Cada tarea es una rama y un PR.
 
 ### Calendario
 
-**Entrega: domingo 29 de noviembre, 10:00 a. m. Colombia / 12:00 del mediodía Argentina.**
+**Cierre oficial: domingo 29 de noviembre, 12:00 del mediodía hora Colombia** (kickoff: «a las 12 en punto», sin extensiones, en HackRadar). Nuestro calendario apunta a tener todo listo a las 10:00 para tener dos horas de margen.
+
+Después: el prejurado revisa repo, pitch y demo; los finalistas se anuncian el domingo desde las 18:00 y presentan en vivo ante Belo el lunes 30 o el martes 1-dic.
 
 | Cuándo (Colombia / Argentina) | Qué |
 |---|---|

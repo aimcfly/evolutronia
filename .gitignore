@@ -7,6 +7,13 @@
 reto.pdf
 mcp.pdf
 *Notas de Gemini*
+# Transcripciones y notas sueltas en la raíz (sesiones de la hackatón, etc.).
+# En la raíz solo se suben estos cuatro .md:
+/*.md
+!/README.md
+!/AGENTS.md
+!/CLAUDE.md
+!/CONTRIBUTING.md
 
 # Python
 __pycache__/
