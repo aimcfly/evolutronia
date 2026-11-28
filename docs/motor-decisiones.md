@@ -62,7 +62,9 @@ Si no queda ningún producto: `RECHAZAR`.
 Puntaje de 0 a 100 por producto:
 
 - **Requisitos (hasta 80 puntos):** proporción de atributos pedidos que el producto cumple exactamente. Un atributo que el producto no declara no suma y queda marcado como «sin dato».
-- **Historial (hasta 15 puntos):** marca que la persona ya compró; precio dentro de lo habitual para esa categoría.
+- **Historial (hasta 15 puntos):** marca que la persona ya compró (10); precio dentro de lo habitual para esa categoría, hasta 10 % por encima (5).
+- Sin requisitos pedidos, los 80 puntos se dan por cumplidos. Todo en enteros.
+- Códigos de razón: `REQUISITO_CUMPLE`, `REQUISITO_NO_CUMPLE`, `REQUISITO_SIN_DATO` (candidato a revisión del modelo), `MARCA_CONOCIDA`, `PRECIO_HABITUAL`, `MARCA_PREFERIDA`. Código: `domain/coincidencia.py`.
 - **Preferencias (hasta 5 puntos):** marca preferida en la solicitud.
 
 Se ordenan por puntaje y, en empate, por menor precio. Siguen los 3 mejores.
