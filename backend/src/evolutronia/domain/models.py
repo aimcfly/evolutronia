@@ -74,6 +74,8 @@ class Reglas:
     tope_por_compra: Dinero
     categorias_permitidas: frozenset[str] = frozenset()  # vacío = cualquiera
     marcas_vetadas: frozenset[str] = frozenset()
+    # Comercios donde la persona autorizó comprar. Vacío = cualquiera.
+    comercios_vinculados: frozenset[str] = frozenset()
     umbral_coincidencia: int = 80  # 0-100
     # Por defecto toda compra pide aprobación. El modo automático lo activa la
     # persona y tiene su propio tope, menor o igual al tope por compra.

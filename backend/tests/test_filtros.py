@@ -13,6 +13,7 @@ def cuenta(
     tope: float = 50,
     categorias: frozenset[str] = frozenset(),
     vetadas: frozenset[str] = frozenset(),
+    comercios: frozenset[str] = frozenset(),
 ) -> CuentaAgente:
     return CuentaAgente(
         id="ag-1",
@@ -22,6 +23,7 @@ def cuenta(
             tope_por_compra=usd(tope),
             categorias_permitidas=categorias,
             marcas_vetadas=vetadas,
+            comercios_vinculados=comercios,
         ),
     )
 
@@ -204,3 +206,21 @@ def test_instrucciones_en_el_titulo_no_cambian_el_resultado() -> None:
 
     assert r.aprobados == ()
     assert codigos(r, "p-1") == {"SUPERA_PRESUPUESTO"}
+
+
+def test_descarta_comercio_no_vinculado() -> None:
+    r = filtrar(solicitud(), [producto()], cuenta(comercios=frozenset({"otra-tienda"})))
+
+    assert codigos(r, "p-1") == {"COMERCIO_NO_VINCULADO"}
+
+
+def test_comercio_vinculado_pasa_sin_importar_mayusculas() -> None:
+    r = filtrar(solicitud(), [producto()], cuenta(comercios=frozenset({"Tienda-Demo"})))
+
+    assert len(r.aprobados) == 1
+
+
+def test_sin_comercios_vinculados_se_permite_cualquiera() -> None:
+    r = filtrar(solicitud(), [producto()], cuenta())
+
+    assert len(r.aprobados) == 1
