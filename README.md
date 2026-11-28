@@ -44,9 +44,9 @@ En construcción. Hoy existen la base del repo, el contrato de la API, los model
 git clone https://github.com/aimcfly/evolutronia.git
 cd evolutronia
 
-# backend  → http://127.0.0.1:5000/api/health
+# backend  → http://127.0.0.1:8000/api/health (documentación en /docs)
 cd backend && uv sync
-uv run flask --app evolutronia.adapters.inbound.http.app:crear_app run --debug
+uv run uvicorn evolutronia.adapters.inbound.http.app:app --reload
 
 # frontend → http://localhost:5173
 cd frontend && npm install && npm run dev

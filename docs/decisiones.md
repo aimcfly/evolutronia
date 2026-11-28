@@ -11,7 +11,7 @@ Una línea por decisión: qué, por qué y qué la haría cambiar. Las del equip
 
 | # | Decisión | Por qué | Cambiaría si… | Origen |
 |---|---|---|---|---|
-| 1 | Backend en Python + Flask, frontend en React | Es lo que la mayoría del equipo maneja | — | Equipo |
+| 1 | Backend en Python + FastAPI (cambió de Flask el 28-nov), frontend en React | Python es lo que la mayoría maneja; FastAPI valida datos y genera la documentación OpenAPI, que encaja con el contrato primero | — | Equipo |
 | 2 | Arquitectura hexagonal | La pidió el equipo; además deja cambiar el Belo simulado por el real sin tocar el núcleo | — | Equipo |
 | 3 | Un solo agente, un solo comercio simulado, cupo de ejemplo US$100 | Alcance realista para el plazo | sobra tiempo | Equipo |
 | 4 | Discord como único canal | Evitar trabajar en dos sitios | — | Equipo |
