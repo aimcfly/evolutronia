@@ -184,6 +184,21 @@ Cada tarea es una rama y un PR.
 | 3 · Demo y pitch | 3–4 h | Datos sembrados, guion, video de respaldo, README final | Tres personas distintas hacen la demo sin ayuda |
 | Extras | si sobra | Jev en vivo, chat, MCP real de consulta, conversión de monedas, compras recurrentes | — |
 
+### Calendario
+
+**Entrega: domingo 29 de noviembre, 10:00 a. m. Colombia / 12:00 del mediodía Argentina.**
+
+| Cuándo (Colombia / Argentina) | Qué |
+|---|---|
+| Sábado, hasta 9:00 p. m. / 11:00 p. m. | Fase 1: cada quien sus tareas 1 a 3 |
+| Sábado 9:00 p. m. / 11:00 p. m. | Punto de control en Discord (15 min) |
+| Sábado noche a domingo 6:00 a. m. / 8:00 a. m. | Fase 2: integración, y tareas 4 a 6 de quien pueda |
+| Domingo 6:00 a 8:30 a. m. / 8:00 a 10:30 a. m. | Fase 3: datos sembrados, ensayo, video de respaldo, README |
+| Domingo 8:30 a. m. / 10:30 a. m. | **Congelamos**: solo arreglos de la demo. Nada nuevo entra a `main` |
+| Domingo 9:30 a. m. / 11:30 a. m. | Proyecto cargado en HackRadar, con media hora de margen |
+
+Con este plazo, los extras de la tabla anterior quedan fuera salvo que la fase 2 termine antes del amanecer.
+
 **Punto de control al final de la fase 1:** 15 minutos en Discord. Cada quien muestra lo suyo funcionando. Si algo va atrasado, se recorta alcance ahí, no al final.
 
 ## 7. Qué se recorta primero si falta tiempo
