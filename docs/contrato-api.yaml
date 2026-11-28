@@ -266,6 +266,19 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PropuestaReparto" }
 
+  /finanzas/mapa:
+    get:
+      summary: Mapa de la plata del mes (datos para un diagrama Sankey)
+      description: |
+        Entradas → «Ingresos del mes» → alcancías y «Libre» → gastos y «<alcancía> · sin usar».
+        `actor` dice quién movió cada tramo (es el color en la pantalla).
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MapaPlata" }
+
   /chat:
     post:
       summary: Conversación con el agente (opcional; requiere clave de modelo)
@@ -547,6 +560,25 @@ components:
         libre: { $ref: "#/components/schemas/Dinero" }
         explicacion: { type: string }
         operacion: { $ref: "#/components/schemas/Operacion" }
+
+    MapaPlata:
+      type: object
+      required: [total, tramos]
+      properties:
+        total: { $ref: "#/components/schemas/Dinero" }
+        tramos:
+          type: array
+          items:
+            type: object
+            required: [origen, destino, monto, porcentaje, actor]
+            properties:
+              origen: { type: string, example: PayPal }
+              destino: { type: string, example: Ingresos del mes }
+              monto: { $ref: "#/components/schemas/Dinero" }
+              porcentaje: { type: number, example: 40.0, description: "Del origen, un decimal. Solo para mostrar." }
+              actor:
+                type: string
+                enum: [PERSONA, REPARTO, AGENTE_CON_APROBACION, AGENTE_AUTORIZACION_PREVIA, SIN_MOVER]
 
     Finanzas:
       type: object
