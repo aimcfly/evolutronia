@@ -52,6 +52,7 @@ Un producto se descarta si falla cualquiera. Cada descarte deja su razón.
 | `SUPERA_PRESUPUESTO` | precio > presupuesto máximo de la solicitud |
 | `CATEGORIA_NO_PERMITIDA` | la categoría no está en las permitidas (si hay lista) |
 | `MARCA_VETADA` | la marca está vetada (se busca en el campo marca y también dentro del título) |
+| `COMERCIO_NO_VINCULADO` | el comercio no está entre los vinculados por la persona (si hay lista) |
 | `MONEDA_DISTINTA` | la moneda del producto no es la del cupo (sin conversión en el MVP) |
 
 Si no queda ningún producto: `RECHAZAR`.
