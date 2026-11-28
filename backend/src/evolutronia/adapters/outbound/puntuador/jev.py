@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 import urllib.request
@@ -23,6 +24,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import UTC, datetime
 
+from evolutronia.domain.ingresos import TipoIngreso, elegir_tipo
 from evolutronia.domain.models import Candidato, SolicitudCompra
 from evolutronia.domain.revision_modelo import (
     ConsultaFinalista,
@@ -117,6 +119,74 @@ def leer_respuesta(consulta: ConsultaFinalista, datos: dict) -> RespuestaModelo 
     )
 
 
+# --- Consultas sobre textos cortos (concepto de un ingreso o de un cobro) ---
+
+MAX_CONCEPTO = 120
+_CORREO = re.compile(r"[^\s@]+@[^\s@]+")
+_NUMEROS = re.compile(r"\+?\d[\d\s().-]{5,}\d")
+
+
+def limpiar_concepto(texto: str) -> str:
+    """Solo viaja el concepto, sin correos, teléfonos ni números de cuenta."""
+    limpio = _NUMEROS.sub("[número]", _CORREO.sub("[correo]", texto))
+    return " ".join(limpio.split())[:MAX_CONCEPTO]
+
+
+OPCIONES_INGRESO = {
+    "pago_de_cliente": "Pago por un trabajo, una venta o un servicio prestado",
+    "reembolso": "Devolución de plata que la persona ya había gastado",
+    "prestamo": "Plata prestada que habrá que devolver",
+    "transferencia_propia": "Plata que la persona se manda a sí misma desde otra cuenta suya",
+    "otro": "Ninguna de las anteriores o no se puede saber",
+}
+
+
+def cuerpo_tipo_ingreso(concepto: str, invertido: bool) -> bytes:
+    opciones = list(OPCIONES_INGRESO.items())
+    if invertido:
+        opciones.reverse()
+    cuerpo = {
+        "model": MODELO,
+        "state": {"concepto": limpiar_concepto(concepto)},
+        "questions": {
+            "tipo": {
+                "type": "choice",
+                "instructions": "¿Qué tipo de ingreso describe el `concepto`?",
+                "criteria": dict(opciones),
+            }
+        },
+    }
+    return json.dumps(cuerpo, ensure_ascii=False).encode("utf-8")
+
+
+def cuerpo_cobro(concepto: str) -> bytes:
+    cuerpo = {
+        "model": MODELO,
+        "state": {"concepto": limpiar_concepto(concepto)},
+        "questions": {
+            "es_suscripcion": {
+                "type": "noul",
+                "instructions": (
+                    "¿El `concepto` parece el cobro de una suscripción o servicio recurrente?"
+                ),
+                "criteria": {
+                    "true": "Nombra un servicio de pago periódico (streaming, software, membresía)",
+                    "false": "Parece una compra única o no se puede saber",
+                },
+            },
+            "cobro_no_reconocible": {
+                "type": "noul",
+                "instructions": "¿El `concepto` es difícil de reconocer o parece sospechoso?",
+                "criteria": {
+                    "true": "Nombre genérico o raro, códigos sin comercio claro, cobros de prueba",
+                    "false": "Nombra un comercio o servicio reconocible",
+                },
+            },
+        },
+    }
+    return json.dumps(cuerpo, ensure_ascii=False).encode("utf-8")
+
+
 def enviar_http(clave: str) -> Enviar:
     def enviar(cuerpo: bytes, timeout: float) -> dict:
         pedido = urllib.request.Request(  # noqa: S310 — URL fija https
@@ -153,6 +223,7 @@ class RevisorJev:
         self._reloj = reloj
         self._lock = threading.Lock()
         self._cache: dict[str, tuple[float, RespuestaModelo]] = {}
+        self._textos: dict[str, tuple[float, dict]] = {}
         self._dia = ""
         self._llamadas_hoy = 0
         self._fallos_seguidos = 0
@@ -192,6 +263,37 @@ class RevisorJev:
 
         return aplicar_revision(solicitud, finalistas, respuestas)
 
+    # --- Consultas 2 y 3: ingresos y cobros (una llamada cada una, mismo presupuesto) ---
+
+    def clasificar_ingreso(self, concepto: str) -> TipoIngreso:
+        a = self._preguntar(cuerpo_tipo_ingreso(concepto, invertido=False))
+        b = self._preguntar(cuerpo_tipo_ingreso(concepto, invertido=True)) if a else None
+        return elegir_tipo(_probabilidades(a, "tipo"), _probabilidades(b, "tipo"))
+
+    def senales_cobro(self, concepto: str) -> tuple[float | None, float | None]:
+        r = self._preguntar(cuerpo_cobro(concepto))
+        return _noul(r, "es_suscripcion"), _noul(r, "cobro_no_reconocible")
+
+    def _preguntar(self, cuerpo: bytes) -> dict | None:
+        llave = hashlib.sha256(f"{MODELO}|texto|".encode() + cuerpo).hexdigest()
+        with self._lock:
+            guardado = self._textos.get(llave)
+            if guardado and self._reloj() - guardado[0] < CACHE_SEGUNDOS:
+                return guardado[1]
+        if not self._puede_llamar():
+            return None
+        try:
+            datos = self._enviar(cuerpo, self._timeout)
+        except Exception:  # noqa: BLE001 — cualquier fallo cae a «sin modelo»
+            datos = None
+        ok = isinstance(datos, dict) and datos.get("model") == MODELO and "answers" in datos
+        self._registrar(ok)
+        if not ok:
+            return None
+        with self._lock:
+            self._textos[llave] = (self._reloj(), datos)
+        return datos
+
     # --- Presupuesto ---
 
     def _puede_llamar(self) -> bool:
@@ -221,6 +323,21 @@ class RevisorJev:
     def _guardar(self, llave: str, resp: RespuestaModelo) -> None:
         with self._lock:
             self._cache[llave] = (self._reloj(), resp)
+
+
+def _probabilidades(datos: dict | None, pregunta: str) -> dict[str, float] | None:
+    try:
+        crudo = datos["answers"][pregunta]["probabilities"]  # type: ignore[index]
+        return {str(k): float(v) for k, v in crudo.items()}
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _noul(datos: dict | None, pregunta: str) -> float | None:
+    try:
+        return float(datos["answers"][pregunta]["noul"])  # type: ignore[index]
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def revisor_desde_entorno():

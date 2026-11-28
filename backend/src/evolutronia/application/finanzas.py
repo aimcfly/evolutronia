@@ -8,12 +8,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from threading import RLock
 from uuid import uuid4
 
 from evolutronia.application.ports import BeloGateway, RepositorioFinanzas
+from evolutronia.domain.cobros import Cobro, revisar_cobro
+from evolutronia.domain.ingresos import TipoIngreso, plan_segun_tipo
 from evolutronia.domain.mapa import Actor, Entrada, Gasto, Mapa, mapa_de_la_plata
 from evolutronia.domain.models import (
     Dinero,
@@ -21,6 +24,7 @@ from evolutronia.domain.models import (
     Operacion,
     PlanReparto,
     PropuestaReparto,
+    Razon,
     SituacionFinanciera,
     TipoOperacion,
 )
@@ -49,12 +53,23 @@ class EstadoFinanzas:
     libre: Dinero
     alcancias: tuple[Alcancia, ...]
     plan: PlanReparto
+    alertas: tuple[Razon, ...] = ()
+
+
+@dataclass(frozen=True)
+class Clasificacion:
+    """Tipo del ingreso y de dónde salió: la persona, el modelo o nadie."""
+
+    tipo: TipoIngreso
+    origen: str  # "persona" | "modelo" | "sin_clasificar"
+    nota: str | None = None
 
 
 @dataclass
 class _Reparto:
     propuesta: PropuestaReparto
     operacion: Operacion
+    clasificacion: Clasificacion
     ejecutado: bool = False
 
 
@@ -63,12 +78,29 @@ class _Mes:
     ingresos: list[Entrada] = field(default_factory=list)
     asignado: dict[str, int] = field(default_factory=dict)
     gastos: list[Gasto] = field(default_factory=list)
+    cobros: list[Cobro] = field(default_factory=list)
+    alertas: list[Razon] = field(default_factory=list)
+
+
+Clasificador = Callable[[str], TipoIngreso]
+VigiaCobros = Callable[[str], tuple[float | None, float | None]]
 
 
 class FinanzasService:
-    def __init__(self, belo: BeloGateway, repositorio: RepositorioFinanzas):
+    """`clasificador` y `vigia` son opcionales (Jev). Sin ellos, todo sigue por reglas."""
+
+    def __init__(
+        self,
+        belo: BeloGateway,
+        repositorio: RepositorioFinanzas,
+        *,
+        clasificador: Clasificador | None = None,
+        vigia: VigiaCobros | None = None,
+    ):
         self._belo = belo
         self._repo = repositorio
+        self._clasificador = clasificador
+        self._vigia = vigia
         self._lock = RLock()
         self._repartos: dict[str, _Reparto] = {}
         self._mes = _Mes()
@@ -87,6 +119,7 @@ class FinanzasService:
                 libre=self._belo.saldo_principal(),
                 alcancias=alcancias,
                 plan=plan,
+                alertas=tuple(self._mes.alertas),
             )
 
     def situacion_del_mes(self) -> SituacionFinanciera:
@@ -111,12 +144,18 @@ class FinanzasService:
             self._repo.guardar_plan(plan)
         return self.estado()
 
-    def registrar_ingreso(self, monto: Dinero, concepto: str) -> tuple[PropuestaReparto, Operacion]:
+    def registrar_ingreso(
+        self, monto: Dinero, concepto: str, tipo: TipoIngreso | None = None
+    ) -> tuple[PropuestaReparto, Operacion]:
+        """Si la persona no dice el tipo, lo sugiere el modelo; si no hay certeza, plan completo."""
         if monto.centavos <= 0:
             raise FinanzasError("MONTO_INVALIDO", "El ingreso debe ser mayor que cero.", 422)
+        clasificacion = self._clasificar(concepto, tipo)
         with self._lock:
+            plan, nota = plan_segun_tipo(self._repo.plan(), clasificacion.tipo)
+            clasificacion = replace(clasificacion, nota=nota)
             try:
-                propuesta = repartir(monto, self._repo.plan())
+                propuesta = repartir(monto, plan)
             except ValueError as error:
                 raise FinanzasError("PLAN_INVALIDO", str(error), 422) from error
             operacion = Operacion(
@@ -127,7 +166,7 @@ class FinanzasService:
                 vence_en=datetime.now(UTC) + VIGENCIA_APROBACION,
                 clave_idempotencia=uuid4().hex,
             )
-            self._repartos[operacion.id] = _Reparto(propuesta, operacion)
+            self._repartos[operacion.id] = _Reparto(propuesta, operacion, clasificacion)
             self._mes.ingresos.append(Entrada(concepto.strip() or "Ingreso", monto))
             return propuesta, operacion
 
@@ -153,10 +192,25 @@ class FinanzasService:
             reparto.operacion = replace(reparto.operacion, estado=EstadoOperacion.EJECUTADA)
             return reparto.operacion
 
-    def registrar_gasto(self, alcancia: str, destino: str, monto: Dinero, actor: Actor) -> None:
-        """Lo llama la compra ejecutada para que aparezca en el mapa y en el mes."""
+    def registrar_gasto(
+        self, alcancia: str, destino: str, monto: Dinero, actor: Actor
+    ) -> tuple[Razon, ...]:
+        """Lo llama la compra ejecutada: aparece en el mapa y en el mes, y se vigila el cobro."""
+        suscripcion, sospechoso = self._senales(destino)
         with self._lock:
+            cobro = Cobro(destino, monto, dia=datetime.now(UTC).day)
+            alertas = revisar_cobro(
+                cobro, self._mes.cobros, suscripcion=suscripcion, sospechoso=sospechoso
+            )
             self._mes.gastos.append(Gasto(alcancia, destino, monto, actor))
+            self._mes.cobros.append(cobro)
+            self._mes.alertas.extend(alertas)
+            return alertas
+
+    def clasificacion(self, operacion_id: str) -> Clasificacion | None:
+        with self._lock:
+            reparto = self._repartos.get(operacion_id)
+            return reparto.clasificacion if reparto else None
 
     def propuesta(self, operacion_id: str) -> PropuestaReparto | None:
         with self._lock:
@@ -164,6 +218,27 @@ class FinanzasService:
             return reparto.propuesta if reparto else None
 
     # --- Interno ---
+
+    def _clasificar(self, concepto: str, tipo: TipoIngreso | None) -> Clasificacion:
+        if tipo is not None and tipo != TipoIngreso.SIN_CLASIFICAR:
+            return Clasificacion(tipo, "persona")
+        if self._clasificador is None:
+            return Clasificacion(TipoIngreso.SIN_CLASIFICAR, "sin_clasificar")
+        try:
+            sugerido = self._clasificador(concepto)
+        except Exception:  # noqa: BLE001 — el modelo nunca rompe el registro de un ingreso
+            sugerido = TipoIngreso.SIN_CLASIFICAR
+        if sugerido == TipoIngreso.SIN_CLASIFICAR:
+            return Clasificacion(sugerido, "sin_clasificar")
+        return Clasificacion(sugerido, "modelo")
+
+    def _senales(self, concepto: str) -> tuple[float | None, float | None]:
+        if self._vigia is None:
+            return None, None
+        try:
+            return self._vigia(concepto)
+        except Exception:  # noqa: BLE001 — sin señales del modelo, quedan las de código
+            return None, None
 
     def _situacion(self, moneda: str) -> SituacionFinanciera:
         ingresos = sum(e.monto.centavos for e in self._mes.ingresos)

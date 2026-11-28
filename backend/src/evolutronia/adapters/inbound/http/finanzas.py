@@ -5,7 +5,13 @@ from typing import Literal
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from evolutronia.application.finanzas import EstadoFinanzas, FinanzasService, explicar
+from evolutronia.application.finanzas import (
+    Clasificacion,
+    EstadoFinanzas,
+    FinanzasService,
+    explicar,
+)
+from evolutronia.domain.ingresos import TipoIngreso
 from evolutronia.domain.mapa import Mapa
 from evolutronia.domain.models import (
     AporteReparto,
@@ -53,6 +59,9 @@ class PlanEntrada(_Entrada):
 class IngresoEntrada(_Entrada):
     monto: DineroEntrada
     concepto: str = Field(min_length=1, max_length=120)
+    tipo: (
+        Literal["pago_de_cliente", "reembolso", "prestamo", "transferencia_propia", "otro"] | None
+    ) = None
 
 
 def servicio(request: Request) -> FinanzasService:
@@ -71,10 +80,10 @@ def reemplazar_plan(plan: PlanEntrada, request: Request) -> dict:
 
 @router.post("/ingresos", status_code=201)
 def registrar_ingreso(ingreso: IngresoEntrada, request: Request) -> dict:
-    propuesta, operacion = servicio(request).registrar_ingreso(
-        ingreso.monto.to_domain(), ingreso.concepto
-    )
-    return _propuesta(propuesta, operacion)
+    s = servicio(request)
+    tipo = TipoIngreso(ingreso.tipo) if ingreso.tipo else None
+    propuesta, operacion = s.registrar_ingreso(ingreso.monto.to_domain(), ingreso.concepto, tipo)
+    return _propuesta(propuesta, operacion, s.clasificacion(operacion.id))
 
 
 @router.get("/mapa")
@@ -106,6 +115,7 @@ def _estado(e: EstadoFinanzas) -> dict:
         "libre": _dinero(e.libre),
         "alcancias": [{"nombre": a.nombre, "saldo": _dinero(a.saldo)} for a in e.alcancias],
         "plan": _plan(e.plan),
+        "alertas": [{"codigo": a.codigo, "texto": a.texto} for a in e.alertas],
     }
 
 
@@ -129,12 +139,17 @@ def _operacion(o: Operacion) -> dict:
     }
 
 
-def _propuesta(p: PropuestaReparto, o: Operacion) -> dict:
+def _propuesta(p: PropuestaReparto, o: Operacion, c: Clasificacion | None) -> dict:
+    explicacion = explicar(p)
+    if c and c.nota:
+        explicacion = f"{c.nota} {explicacion}"
     return {
+        "tipo_ingreso": c.tipo.value if c else "sin_clasificar",
+        "origen_tipo": c.origen if c else "sin_clasificar",
         "ingreso": _dinero(p.ingreso),
         "aportes": [_aporte(a) for a in p.aportes],
         "libre": _dinero(p.libre),
-        "explicacion": explicar(p),
+        "explicacion": explicacion,
         "operacion": _operacion(o),
     }
 

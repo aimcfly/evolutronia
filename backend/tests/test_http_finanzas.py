@@ -148,3 +148,51 @@ def test_mapa_vacio_sin_ingresos() -> None:
 
     assert r.status_code == 200
     assert r.json() == {"total": usd(0), "tramos": []}
+
+
+def test_ingreso_con_tipo_reembolso_no_reserva_impuestos() -> None:
+    c, _ = cliente()
+    c.put("/api/finanzas/plan", json=PLAN)
+
+    p = c.post(
+        "/api/finanzas/ingresos",
+        json={"monto": usd(100_000), "concepto": "Devolución Amazon", "tipo": "reembolso"},
+    ).json()
+
+    assert p["tipo_ingreso"] == "reembolso"
+    assert p["origen_tipo"] == "persona"
+    assert "impuestos" not in {a["alcancia"] for a in p["aportes"]}
+    assert "no se reservan impuestos" in p["explicacion"]
+
+
+def test_ingreso_sin_tipo_ni_modelo_queda_sin_clasificar_con_plan_completo() -> None:
+    c, _ = cliente()
+    c.put("/api/finanzas/plan", json=PLAN)
+
+    p = c.post("/api/finanzas/ingresos", json={"monto": usd(100_000), "concepto": "PayPal"}).json()
+
+    assert p["tipo_ingreso"] == "sin_clasificar"
+    assert "impuestos" in {a["alcancia"] for a in p["aportes"]}
+
+
+def test_cobro_duplicado_aparece_como_alerta() -> None:
+    from evolutronia.domain.mapa import Actor
+
+    c, app = cliente()
+    c.put(
+        "/api/finanzas/plan",
+        json={"reglas": [{"alcancia": "agente:ag-1", "tipo": "FIJO", "valor": 10_000}]},
+    )
+    op = c.post("/api/finanzas/ingresos", json={"monto": usd(50_000), "concepto": "PayPal"}).json()
+    app.state.finanzas.ejecutar_reparto(op["operacion"]["id"])
+    for _ in range(2):
+        app.state.finanzas.registrar_gasto(
+            "agente:ag-1",
+            "Suscripción de diseño",
+            Dinero(1_200, "USD"),
+            Actor.AGENTE_AUTORIZACION_PREVIA,
+        )
+
+    alertas = c.get("/api/finanzas").json()["alertas"]
+
+    assert [a["codigo"] for a in alertas] == ["COBRO_DUPLICADO"]
