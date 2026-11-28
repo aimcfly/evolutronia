@@ -8,7 +8,8 @@ Ver docs/motor-decisiones.md.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from dataclasses import replace
 
 from evolutronia.domain.coincidencia import finalistas, puntuar
 from evolutronia.domain.control_financiero import revisar_mes
@@ -25,6 +26,10 @@ from evolutronia.domain.models import (
     SolicitudCompra,
     Veredicto,
 )
+from evolutronia.domain.revision_modelo import sin_modelo
+
+# Revisor opcional de finalistas (Jev). Recibe y devuelve candidatos.
+Revisor = Callable[[SolicitudCompra, tuple[Candidato, ...]], tuple[Candidato, ...]]
 
 # Razones que, si aparecen, impiden la compra automática.
 BLOQUEAN_AUTOMATICO = {"COMPROMETE_OBLIGACIONES", "GASTO_INUSUAL"}
@@ -36,6 +41,7 @@ def decidir(
     cuenta: CuentaAgente,
     historial: HistorialCompras,
     situacion: SituacionFinanciera,
+    revisar: Revisor | None = None,
 ) -> Decision:
     filtrado = filtrar(solicitud, productos, cuenta)
     if not filtrado.aprobados:
@@ -50,6 +56,8 @@ def decidir(
 
     candidatos = [puntuar(solicitud, p, historial) for p in filtrado.aprobados]
     top = finalistas(candidatos)
+    if revisar is not None:
+        top = _revisar_con_seguridad(revisar, solicitud, top)
     elegido, alternativas = top[0], top[1:]
 
     mes = revisar_mes(elegido.producto.precio, elegido.producto.categoria, situacion, historial)
@@ -57,6 +65,33 @@ def decidir(
     mes_bloquea = any(r.codigo in BLOQUEAN_AUTOMATICO for r in mes)
     veredicto = Veredicto.PEDIR_APROBACION if bloqueos or mes_bloquea else Veredicto.EJECUTAR
     return Decision(veredicto, elegido, alternativas, tuple(bloqueos) + mes)
+
+
+def _revisar_con_seguridad(
+    revisar: Revisor, solicitud: SolicitudCompra, top: tuple[Candidato, ...]
+) -> tuple[Candidato, ...]:
+    """El revisor solo puede reordenar y anotar los finalistas que ya pasaron.
+
+    Si falla, sigue el motor por reglas (`SIN_MODELO`). Si devuelve productos que
+    no estaban, se ignoran; si omite alguno, vuelve al final sin revisión.
+    """
+    try:
+        revisados = tuple(revisar(solicitud, top))
+    except Exception:  # noqa: BLE001 — cualquier fallo del modelo cae a reglas
+        return sin_modelo(solicitud, top)
+
+    originales = {c.producto.id: c for c in top}
+    limpios: list[Candidato] = []
+    vistos: set[str] = set()
+    for c in revisados:
+        original = originales.get(c.producto.id)
+        if original is None or c.producto.id in vistos:
+            continue
+        vistos.add(c.producto.id)
+        limpios.append(replace(c, producto=original.producto))
+    faltantes = tuple(c for c in top if c.producto.id not in vistos)
+    limpios.extend(sin_modelo(solicitud, faltantes) if faltantes else ())
+    return tuple(limpios)
 
 
 def _bloqueos_automatico(reglas: Reglas, elegido: Candidato) -> list[Razon]:
