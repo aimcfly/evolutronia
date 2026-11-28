@@ -16,6 +16,7 @@ Esta carpeta es el segundo cerebro del proyecto: una bóveda de Obsidian que tam
 - [PRD](prd.md): qué construimos, para quién y cómo cumple el reto.
 - [Ideas](ideas.md): el problema de fondo, cómo se unen las ideas del equipo y por qué puede ganar.
 - [Pitch](pitch.md): el guion de 2 minutos y cómo cubre los criterios del jurado.
+- [Sesiones de la hackatón](sesiones-hackathon.md): qué se entrega, cómo se evalúa y qué pidió Belo (kickoff y sesión del sponsor). **Léelo si no viste las sesiones.**
 
 ## Conceptos
 
