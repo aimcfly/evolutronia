@@ -1,0 +1,44 @@
+# Secretos: nunca al repo (es público)
+.env
+.env.*
+!.env.example
+
+# Material de trabajo con datos personales (correos, conversación): no se publica
+reto.pdf
+mcp.pdf
+*Notas de Gemini*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Base de datos local
+*.db
+*.sqlite3
+instance/
+
+# Node
+node_modules/
+coverage/
+*.tsbuildinfo
+
+# Consultas a modelos de decisión: pueden llevar datos de prueba
+.jev/
+
+# Editor y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+
+# Permisos aprobados en la máquina local: crecen por goteo y no se comparten.
+# El deny versionado vive en .claude/settings.json
+.claude/settings.local.json
