@@ -1,19 +1,17 @@
 """Entrada HTTP (Flask). Aquí solo se traduce HTTP <-> casos de uso.
 
-Los endpoints del contrato (docs/contrato-api.yaml) se agregan como blueprints
-en este paquete. Ninguna regla de negocio vive aquí.
+Cada recurso del contrato (docs/contrato-api.yaml) es un blueprint en este
+paquete y se registra en `crear_app`. Ninguna regla de negocio vive aquí.
 """
 
 from __future__ import annotations
 
 from flask import Flask
 
+from evolutronia.adapters.inbound.http import salud
+
 
 def crear_app() -> Flask:
     app = Flask(__name__)
-
-    @app.get("/api/health")
-    def health() -> dict[str, str]:
-        return {"estado": "ok"}
-
+    app.register_blueprint(salud.bp)
     return app
