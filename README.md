@@ -73,4 +73,4 @@ No hace falta ninguna clave. Detalle en [`backend/README.md`](backend/README.md)
 
 ## Equipo
 
-James · Chiara · Jose · (cuarto integrante por confirmar)
+James · Chiara · Jose · Fernanda
