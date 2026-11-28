@@ -1,0 +1,156 @@
+/* Mapa mental en estilo oscuro (como el grafo de Obsidian), con la línea de color de Belo. */
+.mm {
+  --mm-fondo: #0e0f12;
+  --mm-texto: #f2f3f5;
+  --mm-texto-2: #a3a8b3;
+  --mm-centro: #2cf5b0;
+  --mm-ingreso: #338ced;
+  --mm-alcancia: #8b6cff;
+  --mm-aprobado: #f47230;
+  --mm-previo: #00c9a0;
+  --mm-quieto: #6b6f78;
+  background:
+    radial-gradient(800px 420px at 50% 50%, rgba(139, 108, 255, 0.12), transparent 70%),
+    var(--mm-fondo);
+  color: var(--mm-texto);
+  border-radius: 20px;
+  padding: 24px 24px 16px;
+}
+
+.mm-cabecera h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.mm-cabecera p {
+  margin: 4px 0 0;
+  color: var(--mm-texto-2);
+}
+
+.mm svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mm-punto {
+  fill: rgba(255, 255, 255, 0.06);
+}
+
+.mm-enlace {
+  fill: none;
+  stroke-linecap: round;
+  stroke-opacity: 0.5;
+  cursor: pointer;
+  transition: stroke-opacity 150ms;
+}
+
+.mm-enlace:hover {
+  stroke-opacity: 0.95;
+}
+
+.mm-enlace.mm-ingreso,
+.mm-enlace.mm-centro {
+  stroke: var(--mm-ingreso);
+}
+.mm-enlace.mm-alcancia {
+  stroke: var(--mm-alcancia);
+}
+.mm-enlace.mm-aprobado {
+  stroke: var(--mm-aprobado);
+}
+.mm-enlace.mm-previo {
+  stroke: var(--mm-previo);
+}
+.mm-enlace.mm-quieto {
+  stroke: var(--mm-quieto);
+}
+
+.mm-nodo {
+  cursor: default;
+  transition: opacity 150ms;
+}
+
+.mm-nodo circle {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1.5;
+}
+
+.mm-nodo.mm-centro circle {
+  fill: var(--mm-centro);
+}
+.mm-nodo.mm-ingreso circle {
+  fill: var(--mm-ingreso);
+}
+.mm-nodo.mm-alcancia circle {
+  fill: var(--mm-alcancia);
+}
+.mm-nodo.mm-aprobado circle {
+  fill: var(--mm-aprobado);
+}
+.mm-nodo.mm-previo circle {
+  fill: var(--mm-previo);
+}
+.mm-nodo.mm-quieto circle {
+  fill: var(--mm-quieto);
+}
+
+.tenue {
+  opacity: 0.18;
+}
+
+.mm-nombre {
+  fill: var(--mm-texto);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mm-dato {
+  fill: var(--mm-texto-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  color: var(--mm-texto-2);
+  font-size: 0.88rem;
+}
+
+.mm-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mm-muestra {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.mm-muestra.mm-ingreso {
+  background: var(--mm-ingreso);
+}
+.mm-muestra.mm-alcancia {
+  background: var(--mm-alcancia);
+}
+.mm-muestra.mm-aprobado {
+  background: var(--mm-aprobado);
+}
+.mm-muestra.mm-previo {
+  background: var(--mm-previo);
+}
+.mm-muestra.mm-quieto {
+  background: var(--mm-quieto);
+}
+
+.mm-vacio {
+  color: var(--mm-texto-2);
+}
