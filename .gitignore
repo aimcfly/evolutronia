@@ -33,6 +33,9 @@ coverage/
 # Consultas a modelos de decisión: pueden llevar datos de prueba
 .jev/
 
+# Capturas del navegador automatizado
+.playwright-mcp/
+
 # Editor y sistema
 .vscode/*
 !.vscode/extensions.json

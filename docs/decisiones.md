@@ -23,6 +23,8 @@ Una línea por decisión: qué, por qué y qué la haría cambiar. Las del equip
 | 17 | Las pruebas no corren en el hook de commit del backend; sí en CI y con un comando | Cada quien instala Python distinto (uv, venv); un hook que dependa de eso se rompe | todos usan uv | Propuesta |
 | 18 | La transcripción y los PDF del reto no se suben | Tienen correos y conversación personal; el repo es público | — | Propuesta |
 
+| 19 | En la UI y el pitch, comprar sin pedir permiso se llama «autorización previa» | Belo ya tiene un producto llamado «Compra automática» (ahorro programado); usar el mismo nombre confunde al jurado | — | Propuesta |
+
 ## Fases que se omiten y por qué
 
 - **ADR y PRD formales completos:** es una hackatón de pocos días; el PRD corto y esta tabla cumplen ese papel.
