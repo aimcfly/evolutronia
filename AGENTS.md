@@ -13,7 +13,7 @@ Idioma: español en documentación, nombres del dominio, mensajes y commits.
 | Vas a tocar | Lee |
 |---|---|
 | Cualquier cosa | `docs/arquitectura.md`, `CONTRIBUTING.md` |
-| Motor de decisiones o reparto | `docs/motor-decisiones.md` |
+| Motor de decisiones o reparto | `docs/motor-decisiones.md`, `docs/consultas-modelo-decision.md` |
 | API o frontend | `docs/contrato-api.yaml` |
 | Algo de Belo | `docs/belo.md` |
 | Plata, aprobaciones, modelos | `docs/seguridad.md` |

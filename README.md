@@ -44,6 +44,7 @@ No hace falta ninguna clave. Detalle en [`backend/README.md`](backend/README.md)
 | [`docs/ideas.md`](docs/ideas.md) | Cómo se unen las ideas del equipo y por qué puede ganar |
 | [`docs/arquitectura.md`](docs/arquitectura.md) | Cómo está armado |
 | [`docs/motor-decisiones.md`](docs/motor-decisiones.md) | El mapa del motor de decisiones |
+| [`docs/consultas-modelo-decision.md`](docs/consultas-modelo-decision.md) | Cuándo y cómo se consulta a Jev |
 | [`docs/contrato-api.yaml`](docs/contrato-api.yaml) | Contrato entre frontend y backend |
 | [`docs/belo.md`](docs/belo.md) | Lo que sabemos de Belo y su MCP |
 | [`docs/seguridad.md`](docs/seguridad.md) | Amenazas y reglas |

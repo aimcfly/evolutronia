@@ -7,8 +7,8 @@ Crea un archivo `.env` en la raíz del repo (está en `.gitignore`; el repo es p
 | Variable | Para qué | Por defecto |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Modelo conversacional del agente y redacción de explicaciones | vacío → modo formulario y explicaciones por plantilla |
-| `JEV_API_KEY` | Modelo de decisión para requisitos difusos | vacío → puntuador por reglas |
-| `CLEF_API_KEY` | Segunda opinión del modelo de decisión | vacío → no se usa |
+| `TYPESAFE_API_KEY` | Clave de Jev, el modelo de decisión para requisitos difusos | vacío → puntuador por reglas |
+| `JEV_MODO` | `apagado` o `activo`. Aunque haya clave, no se consulta si está apagado | `apagado` |
 | `DATABASE_URL` | Base de datos | `sqlite:///evolutronia.db` |
 | `BELO_ADAPTADOR` | `simulado` o `mcp` | `simulado` |
 

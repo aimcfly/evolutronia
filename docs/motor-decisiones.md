@@ -25,11 +25,12 @@ flowchart TD
     T --> J{3. ¿Hay algo que el código<br/>no pudo resolver?}
     J -- no --> C
     J -- sí --> M[Consulta al modelo de decisión<br/>preguntas cerradas, solo finalistas]
-    M -- responde con confianza --> C[4. Control financiero<br/>código: cómo va el mes]
-    M -- duda, falla o no hay clave --> D[marca: requiere revisión humana]
-    D --> C
+    M -- cualquier respuesta --> D[razones MODELO_*:<br/>tope = pedir aprobación]
+    M -- falla o no hay clave --> N2[sigue con reglas<br/>razón SIN_MODELO]
+    D --> C[4. Control financiero<br/>código: cómo va el mes]
+    N2 --> C
     C --> V{5. Veredicto<br/>código}
-    V -- modo automático activo<br/>y monto ≤ tope automático<br/>y coincidencia ≥ umbral<br/>y sin marcas de revisión<br/>y el mes aguanta --> E[EJECUTAR]
+    V -- modo automático activo<br/>y monto ≤ tope automático<br/>y coincidencia ≥ umbral<br/>y sin razones MODELO_*<br/>y el mes aguanta --> E[EJECUTAR]
     V -- cualquier otra cosa --> A[PEDIR APROBACIÓN]
 ```
 
@@ -43,7 +44,7 @@ Un producto se descarta si falla cualquiera. Cada descarte deja su razón.
 | `SUPERA_TOPE_COMPRA` | precio > tope por compra de las reglas |
 | `SUPERA_PRESUPUESTO` | precio > presupuesto máximo de la solicitud |
 | `CATEGORIA_NO_PERMITIDA` | la categoría no está en las permitidas (si hay lista) |
-| `MARCA_VETADA` | la marca está vetada |
+| `MARCA_VETADA` | la marca está vetada (se busca en el campo marca y también dentro del título) |
 | `MONEDA_DISTINTA` | la moneda del producto no es la del cupo (sin conversión en el MVP) |
 
 Si no queda ningún producto: `RECHAZAR`.
@@ -60,7 +61,7 @@ Se ordenan por puntaje y, en empate, por menor precio. Siguen los 3 mejores.
 
 ### 3. Consulta al modelo de decisión (solo si hace falta)
 
-Ver la sección siguiente. Su resultado puede **subir o bajar** la coincidencia de un finalista dentro de un margen acotado y puede **marcarlo para revisión humana**. No puede revivir un producto descartado en el paso 1.
+Ver la sección siguiente. Funciona en **un solo sentido**: un «sí» del modelo puede contar un requisito difuso como cumplido en el % que se muestra, pero toda razón de origen modelo (códigos `MODELO_*`) deja el veredicto, como máximo, en pedir aprobación. El modelo puede quitar la compra automática; nunca concederla. Tampoco puede revivir un producto descartado en el paso 1.
 
 ### 4. Control financiero (código)
 
@@ -74,7 +75,7 @@ Con la situación del mes (ingresos, obligaciones reservadas, gastado):
 
 ### 5. Veredicto (código)
 
-`EJECUTAR` exige **todo** a la vez: modo automático activado por la persona, monto ≤ tope automático, coincidencia ≥ umbral, ninguna marca de revisión y el mes holgado. Si falta una sola condición: `PEDIR_APROBACION`, con el elegido y dos alternativas.
+`EJECUTAR` exige **todo** a la vez: modo automático activado por la persona, monto ≤ tope automático, coincidencia ≥ umbral, ninguna razón `MODELO_*` en el elegido (todos sus requisitos los verificó el código) y el mes holgado. Si falta una sola condición: `PEDIR_APROBACION`, con el elegido y dos alternativas.
 
 ## Consultas al modelo de decisión: pocas y estratégicas
 
@@ -119,7 +120,9 @@ flowchart TD
 | Modo automático, monto sobre el tope automático | `PEDIR_APROBACION` |
 | Modo automático, coincidencia bajo el umbral | `PEDIR_APROBACION` |
 | Modo automático, todo cumple | `EJECUTAR` |
-| El modelo de decisión falla o no hay clave | mismo resultado que sin modelo, más marca de revisión; nunca `EJECUTAR` por culpa del fallo |
+| El modelo de decisión falla o no hay clave | mismo resultado que con solo reglas, más la razón `SIN_MODELO` |
+| El modelo responde «sí» a un requisito difuso, modo automático activo | `PEDIR_APROBACION` (un «sí» del modelo no habilita el automático) |
+| Marca vetada escrita dentro del título de otro producto | descartado con `MARCA_VETADA` |
 | La compra compromete obligaciones | `PEDIR_APROBACION` con `COMPROMETE_OBLIGACIONES` |
 | Ingreso menor que el plan | cubre en orden; la suma cuadra al centavo |
 | Plan con porcentajes que suman más de 100 | se rechaza al guardar el plan |
