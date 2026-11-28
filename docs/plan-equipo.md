@@ -124,7 +124,7 @@ Reglas y amenazas en [`seguridad.md`](seguridad.md). Tareas concretas:
 
 ### 3.11 Versión pública (Demo URL) — Jose, con James
 
-- Un solo enlace: FastAPI sirve también el frontend ya compilado, así no hay dos servicios ni problemas de CORS.
+- Un solo enlace: el backend sirve también el frontend ya compilado, así no hay dos servicios ni problemas de CORS.
 - Modo demostración obligatorio: Belo simulado, sin claves de modelos (nadie puede gastar nuestros créditos), datos sembrados y botón «reiniciar demo».
 - Sin modo de depuración y sin mostrar errores internos. Límite de peticiones.
 - El proveedor se elige en la fase 3, priorizando uno gratis que no tarde en despertar cuando el jurado abra el enlace. Se verifica antes en su documentación vigente.
