@@ -34,6 +34,12 @@ Una línea por decisión: qué, por qué y qué la haría cambiar. Las del equip
 
 | 20 | Jev activo en la versión pública, con tope diario; la clave de Claude no | Jev es parte de lo que se muestra y cuesta fracciones de centavo; con tope, el peor abuso no cuesta nada relevante | aparece abuso o el costo real es otro | Propuesta |
 | 21 | Las novedades de GitHub (PR, revisiones, CI) llegan a Discord por la integración nativa de GitHub | Cero código y sin dar acceso de lectura al servidor a nadie | el equipo pide más | Propuesta |
+| 22 | Un solo agente con dos skills: compras y ventas | Acordado con el asesor; la venta genera el ingreso que alimenta reparto y compras: una sola historia | — | Propuesta |
+| 23 | Ventas con pago anticipado, no contraentrega; sin pago confirmado por webhook firmado no hay despacho | Elimina el riesgo de rechazo y el fraude del comprobante falso | — | Propuesta |
+| 24 | Todo lo de Belo, la tienda y Dropi se simula con la forma de las APIs que Belo publica, y la demo lo dice («Belo simulado») | No hay acceso a las APIs antes de la entrega; decirlo protege la credibilidad ante el jurado | Belo da acceso de pruebas | Propuesta |
+| 25 | Precio con Belo como descuento, nunca como recargo al otro medio; el otro medio se mantiene | En algunos países el recargo está regulado; no se pierde la venta de quien no quiere descargar nada | — | Propuesta |
+| 26 | El agente se usa desde el chat de la app; WhatsApp queda en el pitch | WhatsApp Business pide aprobación de Meta y no sale antes de la entrega | sobra tiempo para una pantalla estilo chat | Propuesta |
+| 27 | Las reglas del agente incluyen una lista de comercios vinculados; nunca compra fuera de ella | Pedido de James: el agente compra solo donde la persona lo autorizó | — | Propuesta |
 
 ## Fases que se omiten y por qué
 

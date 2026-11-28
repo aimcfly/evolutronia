@@ -98,3 +98,43 @@ Por eso el adaptador `BeloGateway` tiene exactamente esas operaciones. En el MVP
 - La cuenta de Belo de cada quien tiene **plata real**. Para desarrollar y para la demo se usa el simulado.
 - Si alguien prueba el MCP real, solo consultas (saldos, movimientos, alcancías). Ninguna operación.
 - Nunca se suben al repo tokens, respuestas reales del MCP ni datos de una cuenta.
+
+## Cobros, comisiones y APIs (investigación del 28-nov)
+
+Para la [skill de ventas](conceptos/skill-ventas.md). Las cifras de terceros se confirman antes del pitch.
+
+### APIs para empresas («belo as a Service»)
+
+Fuente: belo.app/en-us/apis. Para empresas, con acceso por contacto comercial; sin documentación pública de endpoints, sin sandbox y sin tarifas publicadas.
+
+| Producto | Lo que dice la página | Lo usamos para |
+|---|---|---|
+| Accounts and balances | cuentas multimoneda por usuario (pesos, dólares, stablecoins) | saldo y alcancías |
+| Local collections | CVU y alias en Argentina, Pix en Brasil, transferencias locales en Perú, Colombia y Bolivia | cobrar ventas |
+| Conversion and FX | moneda local ↔ USDT/USDC, con tasa que se puede fijar antes de ejecutar | ingresos en otra moneda |
+| Cross-border payments | pagos a cuentas bancarias, Pix o billeteras | pagarle a la plataforma de dropshipping |
+| Cards | tarjetas Mastercard prepagas ligadas al saldo, «with real-time spending controls and authorization» | la tarjeta del agente con su cupo |
+| Webhooks and reconciliation | eventos firmados en cada cambio de estado y reportes diarios | validar un pago |
+
+La demo de la página muestra un link de cobro reutilizable (`belo.app/pay/...`) que vence en 24 h y se paga con «BeloPay». Nombres de las APIs en esa demo: Payments, Deposits, Balances, Swaps, Withdrawals. El `BeloGateway` simulado usa esa forma.
+
+### Comisiones comparadas
+
+| | Mercado Pago, link de pago (dinero al instante) | Belo |
+|---|---|---|
+| Colombia | 3,29 % + IVA | — |
+| México | 3,49 % + MXN 4 + IVA | — |
+| Entre usuarios | — | gratis por $belotag (guía de terceros) |
+| Recibir de EE. UU. por ACH | — | 2 %, mínimo 5 USDC (guías de terceros) |
+
+Fuentes: páginas de link de pago de Mercado Pago Colombia y México; guías de terceros sobre Belo. La comisión de Belo para un comercio no está publicada.
+
+### Referidos y beneficios
+
+- **Referidos:** quien invita puede ganar hasta 10.000 USDT al mes si sus invitados usan la app (centro de ayuda, «How does the referral program work»). Hubo una promoción con premio para quien invita y para el invitado; las condiciones vigentes no están confirmadas.
+- **Para quien abre cuenta:** cuenta en dólares en EE. UU., Pix y QR, rendimientos de 3–4 % anual sobre stablecoins (prensa, 2025–2026).
+- **Cashback:** en 2026 Belo lo recortó en la tarjeta y lo dejó solo para compras con cripto (entrevista al CEO, El Cronista). No se promete.
+
+### Dropi
+
+Países según el selector de dropi.co/registrate: 11 en Latinoamérica (Colombia, México, Panamá, Ecuador, Perú, Chile, Paraguay, Venezuela, Argentina, Guatemala, Costa Rica) y 11 en Europa. **Comparte 9 con Belo:** todos los de Latinoamérica menos Guatemala y Costa Rica.

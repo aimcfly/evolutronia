@@ -15,9 +15,9 @@ El reto pide tres cosas; sumamos lo que conviene tener listo.
 
 | Entregable | Qué es | Responsable |
 |---|---|---|
-| **Demo (URL)** | Enlace a la app funcionando en internet, en modo demostración: datos simulados, sin claves, con botón para reiniciar. Muestra un reparto y una compra de punta a punta | Jose (despliegue), James (seguridad) |
-| **Video de la demo (URL)** | La demo grabada en 2–3 minutos, en un enlace no listado. Es el respaldo si la app en línea falla y lo que ve un jurado con poco tiempo | Dev 4 |
-| **Pitch (URL)** | Problema, solución, para quién, por qué Belo lo puede llevar a producto. Confirmar en HackRadar si piden diapositivas o video | Socio de James, con el equipo |
+| **Demo (URL)** | Enlace a la app funcionando en internet, en modo demostración: datos simulados, sin claves, con botón para reiniciar. Muestra un reparto y una compra de punta a punta | Jose (despliegue y seguridad) |
+| **Video de la demo (URL)** | La demo grabada en 2–3 minutos, en un enlace no listado. Es el respaldo si la app en línea falla y lo que ve un jurado con poco tiempo | Chiara |
+| **Pitch (URL)** | Problema, solución, para quién, por qué Belo lo puede llevar a producto. Confirmar en HackRadar si piden diapositivas o video | James |
 | **Repositorio público** | Este repo, con README que explique qué es y cómo correrlo | James |
 | Belotag | Quien tenga cuenta en Belo registra su belotag en «Equipos» de HackRadar | Cada quien |
 | Construye en Público (reto extra) | Contar en redes lo que vamos construyendo | Quien quiera; opcional |
@@ -71,7 +71,7 @@ SQLite con SQLAlchemy (cero instalación; pasa a Postgres cambiando una URL). Ta
 
 Toda la plata en centavos enteros. Un comando crea las tablas y otro carga los datos de demostración.
 
-### 3.4 Integración con Belo — Jose (simulado) y Dev 4 (real, extra)
+### 3.4 Integración con Belo y Dropi — Jose (los dos simulados)
 
 - **Belo simulado**: saldo principal, alcancías, mover plata, pagar. Se comporta como el MCP real descrito en [`belo.md`](belo.md), incluida la aprobación con código.
 - **Extra**: adaptador al MCP real, solo consultas (saldos, movimientos, alcancías). Nunca operaciones: las cuentas tienen plata real.
@@ -91,12 +91,14 @@ React + Vite + TypeScript. Empieza contra respuestas de ejemplo del contrato, si
 
 Además: estados de carga, de error y vacíos; que se vea bien en el proyector y en un celular.
 
-### 3.6 Capa de agente (IA) — Dev 4
+### 3.6 Capa de agente (IA) — James (explicador); chat como extra
+
+Es la parte que conversa: traduce lo que la persona escribe a una solicitud para el motor y explica en lenguaje simple lo que el motor decidió. No decide montos ni aprueba nada. El explicador por plantilla es obligatorio; el chat con IA (`/chat`) pasa a extra y lo toma quien termine primero.
 
 - **Explicador**: convierte las razones del motor en un texto simple. Primero por plantilla (siempre funciona); después con modelo, que solo mejora la redacción y no toca cifras.
 - **Orquestador**: `/chat` que convierte «necesito un cargador…» en una solicitud. Usa los mismos casos de uso que el formulario; no tiene permisos extra.
 
-### 3.7 Catálogo y datos de demostración — Dev 4
+### 3.7 Catálogo y datos de demostración — James
 
 - Catálogo simulado de ~40 productos (electrónica y componentes), con casos trampa: uno casi igual pero incompatible, uno con instrucciones al agente en el título, uno de marca vetada, uno con título que contradice su ficha.
 - Datos sembrados para la historia de [`ideas.md`](ideas.md) y un comando para dejar la demo como nueva.
@@ -108,7 +110,9 @@ Además: estados de carga, de error y vacíos; que se vea bien en el proyector y
 - Frontend: pruebas de utilidades y del cliente de la API.
 - De punta a punta: el guion de la sección 2, hecho a mano antes de cada integración a `main` importante.
 
-### 3.9 Seguridad — James, con todos
+### 3.9 Seguridad — Jose, con todos
+
+Jose revisa la versión pública antes de publicar el enlace. James apoya con un ataque simulado como segunda mirada.
 
 Reglas y amenazas en [`seguridad.md`](seguridad.md). Tareas concretas:
 
@@ -122,32 +126,44 @@ Reglas y amenazas en [`seguridad.md`](seguridad.md). Tareas concretas:
 - Protección de `main`, CI en verde, README final con capturas.
 - Mantener el contrato y los documentos al día con lo que realmente se construyó.
 
-### 3.11 Versión pública (Demo URL) — Jose, con James
+### 3.11 Versión pública (Demo URL) — Jose
 
-- Un solo enlace: Flask sirve también el frontend ya compilado, así no hay dos servicios ni problemas de CORS.
+- Un solo enlace: el backend sirve también el frontend ya compilado, así no hay dos servicios ni problemas de CORS.
 - Modo demostración obligatorio: Belo simulado, sin claves de modelos (nadie puede gastar nuestros créditos), datos sembrados y botón «reiniciar demo».
 - Sin modo de depuración y sin mostrar errores internos. Límite de peticiones.
 - El proveedor se elige en la fase 3, priorizando uno gratis que no tarde en despertar cuando el jurado abra el enlace. Se verifica antes en su documentación vigente.
 - Prueba final: abrir el enlace desde un celular, sin sesión iniciada, y hacer la demo completa.
 
-### 3.12 Pitch, demo y video — Socio de James y Dev 4
+### 3.12 Pitch — James · Video de respaldo — Chiara
 
 - Guion de 3 a 5 minutos: problema → historia de Jose → demo → por qué Belo lo puede usar mañana → qué sigue.
 - Ensayo con cronómetro. Video de respaldo grabado.
 - Diapositivas mínimas: el ciclo de la plata, las tres exigencias del reto y cómo las cumplimos, el mapa a los productos de Belo.
 
+### 3.13 Skill de ventas (propuesta, pendiente de aprobar) — repartida por capas
+
+Detalle en [`conceptos/skill-ventas.md`](conceptos/skill-ventas.md). Una sola venta de punta a punta, todo simulado.
+
+| Quién | Tarea |
+|---|---|
+| James | En `domain/`, con la prueba primero: validar el pago (firma, monto, pedido, una sola vez), decidir el despacho, calcular la ganancia y mandarla al reparto |
+| Jose | Belo simulado: crear link de pago, pagar link, webhook firmado; Dropi simulado (catálogo pequeño, pagar costo, orden de despacho); endpoints en el contrato |
+| Chiara | Estilo visual común (app y pitch) desde la primera hora. Página de venta (dos precios, invitación a Belo, rótulo «Belo simulado») y aviso de venta al vendedor |
+| James | Productos de ejemplo de la tienda y la venta dentro de los datos de la demo |
+
+Se recorta antes que la compra: si falta tiempo, la venta queda solo en el pitch.
+
 ## 4. Quién lleva qué
 
 | Quién | Frentes | Carpetas propias |
 |---|---|---|
-| **James** | Motor (3.1), seguridad (3.9), repo y documentación (3.10) | `backend/src/evolutronia/domain/`, `adapters/outbound/puntuador/`, `docs/` |
-| **Jose** | Backend (3.2), base de datos (3.3), Belo simulado (3.4) | `adapters/inbound/http/`, `adapters/outbound/persistence/`, `adapters/outbound/belo/`, `application/use_cases/` |
-| **Chiara** | Frontend (3.5) y aprobación de PR | `frontend/` |
-| **Dev 4** | Capa de agente (3.6), catálogo y datos (3.7), demo y video (3.11) | `adapters/outbound/llm/`, `adapters/outbound/catalogo/`, datos sembrados |
+| **James** | Motor (3.1), explicador (3.6), catálogo y datos (3.7), repo y documentación (3.10), pitch (3.12) | `backend/src/evolutronia/domain/`, `adapters/outbound/puntuador/`, `adapters/outbound/llm/`, `adapters/outbound/catalogo/`, datos sembrados, `docs/` |
+| **Jose** | Backend (3.2), base de datos (3.3), Belo y Dropi simulados (3.4), seguridad (3.9), Demo URL (3.11) | `adapters/inbound/http/`, `adapters/outbound/persistence/`, `adapters/outbound/belo/`, `adapters/outbound/dropi/`, `application/use_cases/` |
+| **Chiara** | Frontend (3.5), estilo visual, video (3.12) y aprobación de PR | `frontend/` |
 
 Compartido (se cambia por PR corto y avisando): `docs/contrato-api.yaml`, `domain/models.py`, `application/ports.py`.
 
-Si el Dev 4 no se suma: Jose toma el orquestador, James el catálogo, los datos sembrados y el explicador por plantilla, Chiara graba el video, y el adaptador MCP real se descarta.
+Fernanda no respondió (28-nov): el equipo asumió sus tareas. Si se suma, se le devuelven el chat (`/chat`), el catálogo y los datos de la demo. Extras descartados: conexión real con Belo.
 
 ## 5. Tareas en orden
 
@@ -160,8 +176,11 @@ Cada tarea es una rama y un PR.
 3. `feat/motor-veredicto`: control financiero y veredicto. Con esto `decidir()` está completo.
 4. `feat/motor-reparto`: `repartir(ingreso, plan)`, con la prueba de que la suma cuadra al centavo.
 5. `feat/motor-jev`: puntuador con modelo de decisión, con lista blanca de datos, caché, tope de consultas y caída a reglas.
-6. `docs/readme-final`: README con capturas, cómo correr la demo y los tres enlaces.
-7. Revisión de seguridad de la versión pública antes de compartir el enlace.
+6. `feat/motor-ventas`: validar el pago (firma, monto, una sola vez) y decidir el despacho.
+7. `feat/catalogo-simulado` y `feat/demo-datos`: productos con casos trampa, datos sembrados y comando para reiniciar la demo.
+8. `feat/agente-explicador`: explicaciones por plantilla.
+9. `docs/pitch`: diapositivas, guion y presentación (Pitch URL).
+10. `docs/readme-final`: README con capturas, cómo correr la demo y los tres enlaces.
 
 ### Jose
 
@@ -171,7 +190,9 @@ Cada tarea es una rama y un PR.
 4. `feat/api-solicitudes`: `solicitar_compra` (al inicio con un motor de mentira que siempre pide aprobación; luego se enchufa el real).
 5. `feat/api-aprobaciones`: aprobar y rechazar, con código, vencimiento, revalidación e idempotencia.
 6. `feat/api-finanzas`: plan de reparto, registrar ingreso, propuesta y su aprobación.
-7. `chore/deploy-demo`: la versión pública en modo demostración (sección 3.11).
+7. `feat/dropi-simulado`: catálogo de la tienda, pago del costo y orden de despacho.
+8. `chore/deploy-demo`: la versión pública en modo demostración (sección 3.11).
+9. Revisión de seguridad de la versión pública antes de compartir el enlace.
 
 ### Chiara
 
@@ -181,15 +202,12 @@ Cada tarea es una rama y un PR.
 4. `feat/ui-bandeja`: pendientes, correo simulado, aprobar y rechazar.
 5. `feat/ui-finanzas`: plan de reparto, ingreso, propuesta, alcancías.
 6. `feat/ui-historial`: movimientos explicados. Y la pantalla de inicio.
+7. `feat/ui-venta`: página de venta y aviso de venta (skill de ventas).
+8. `docs/video-demo`: video de la demo subido como enlace no listado (fase 3).
 
-### Dev 4
+### Extra (quien termine primero)
 
-1. `feat/catalogo-simulado`: el JSON de productos con sus casos trampa.
-2. `feat/agente-explicador`: explicaciones por plantilla; luego versión con modelo.
-3. `feat/demo-datos`: datos sembrados y comando para reiniciar la demo.
-4. `feat/agente-orquestador`: `/chat`.
-5. `docs/guion-demo`: guion del pitch y de la demo; video de la demo subido como enlace no listado.
-6. Extra: `feat/belo-mcp`, adaptador real de solo consulta.
+1. `feat/agente-orquestador`: `/chat` con IA, usando los mismos casos de uso que el formulario.
 
 ## 6. Fases
 

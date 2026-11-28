@@ -31,6 +31,7 @@ Notas cortas. Cada una enlaza al documento con el detalle.
 | [Aprobación con código](conceptos/aprobacion-con-codigo.md) | Cómo la persona autoriza que se mueva la plata |
 | [Jev](conceptos/jev.md) | El modelo de decisión que solo puede quitar permisos |
 | [Mapa de la plata](conceptos/mapa-de-la-plata.md) | Ver de dónde entra la plata, a dónde va y quién la movió |
+| [Skill de ventas](conceptos/skill-ventas.md) | Vender sin inventario y cobrar con Belo por adelantado (propuesta) |
 
 ## Cómo está hecho
 
