@@ -221,7 +221,7 @@ Cada tarea es una rama y un PR.
 
 ### Calendario
 
-**Cierre oficial: domingo 29 de noviembre, 12:00 del mediodía hora Colombia** (kickoff: «a las 12 en punto», sin extensiones, en HackRadar). Nuestro calendario apunta a tener todo listo a las 10:00 para tener dos horas de margen.
+**Cierre oficial:** **domingo 29-nov a las 5:00 p. m.** para el reto Banca Agéntica (extensión anunciada por la organización el sábado por el inconveniente con el MCP; los demás retos siguen a las 12:00 del mediodía). Finalistas: el lunes. Nuestra meta: todo listo a las 2:00 p. m. y cargado en HackRadar a las 3:00 p. m. (2 h de margen). El calendario de abajo se corre en consecuencia; el estado al día está en el issue #10.
 
 Después: el prejurado revisa repo, pitch y demo; los finalistas se anuncian el domingo desde las 18:00 y presentan en vivo ante Belo el lunes 30 o el martes 1-dic.
 

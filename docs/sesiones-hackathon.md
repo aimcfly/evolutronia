@@ -17,7 +17,7 @@ Resumen del kickoff y de la sesión de Belo (28-nov) para quien no las vio. Las 
 | **Demo desplegado** | «el link donde podamos probar su proyecto funcionando». Prefieren una app web: «mientras menos [pasos para el juez] mejor» |
 | **Repositorio público** | Obligatorio en el reto de Belo: no basta con el demo. Debe seguir público domingo, lunes y martes |
 
-- **Cierre:** domingo 29 de noviembre a las **12:00 del mediodía, hora Colombia**. «A las 12 en punto», sin extensiones. Se sube en **HackRadar**.
+- **Cierre:** **domingo 29-nov a las 5:00 p. m.** para el reto Banca Agéntica (extensión anunciada por la organización el sábado por el inconveniente con el MCP; los demás retos siguen a las 12:00 del mediodía). Finalistas: el lunes. En el kickoff era a las 12:00, «en punto», sin extensiones. Se sube en **HackRadar**.
 - **Código nuevo:** todo el código se hace este fin de semana. Lo reutilizado se declara en el README (ya está declarado).
 - **No pisar otro reto:** un proyecto de otro reto «no va a ser aceptable». Entregar una plantilla tampoco.
 
