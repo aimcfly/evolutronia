@@ -1,4 +1,3 @@
-
 from datetime import UTC, datetime
 from threading import RLock
 from uuid import uuid4
@@ -142,4 +141,3 @@ class SimulatedBeloGateway:
 
         if amount.centavos > available.centavos:
             raise ValueError("Insufficient funds")
-

@@ -1,4 +1,3 @@
-
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
@@ -151,4 +150,3 @@ def test_idempotency_conflict(belo, operation):
 
     with pytest.raises(ValueError):
         belo.pagar(modified)
-
