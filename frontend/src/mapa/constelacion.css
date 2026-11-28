@@ -1,0 +1,220 @@
+/* Constelación con la identidad de Belo: grafito neutro, verde menta y violeta belopay.
+   Las variables se pueden ajustar desde el estilo global. */
+.cn {
+  --cn-fondo: #161618;
+  --cn-tarjeta: #232326;
+  --cn-borde: #313135;
+  --cn-linea: #3b3b40;
+  --cn-texto: #f4f4f5;
+  --cn-texto-2: #9b9ba1;
+  --cn-menta: #2ef2b3;
+  --cn-violeta: #8466ff;
+  --cn-ambar: #ffc547;
+  --cn-neutro: #d9d9de;
+  --cn-apagado: #5b5b62;
+  background: var(--cn-fondo);
+  color: var(--cn-texto);
+  border-radius: 24px;
+  padding: 28px 28px 20px;
+}
+
+.cn-cabecera h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cn-cabecera p {
+  margin: 6px 0 0;
+  color: var(--cn-texto-2);
+  max-width: 60ch;
+}
+
+.cn-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 24px;
+  margin-top: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .cn-cuerpo {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cn-mapa svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Líneas */
+.cn-trazo {
+  fill: none;
+  stroke: var(--cn-linea);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: opacity 150ms;
+}
+.cn-trazo.cn-menta {
+  stroke: var(--cn-menta);
+  stroke-opacity: 0.45;
+}
+.cn-trazo.cn-violeta {
+  stroke: var(--cn-violeta);
+  stroke-width: 2;
+}
+.cn-trazo.cn-ambar {
+  stroke: var(--cn-ambar);
+  stroke-width: 2;
+}
+
+/* Puntos */
+.cn-estrella {
+  transition: opacity 150ms;
+}
+.cn-aro {
+  fill: none;
+  stroke-width: 1;
+  stroke-opacity: 0.35;
+}
+.cn-punto {
+  stroke: var(--cn-fondo);
+  stroke-width: 2;
+}
+.cn-centro .cn-punto {
+  fill: var(--cn-texto);
+}
+.cn-centro .cn-aro {
+  stroke: var(--cn-menta);
+  stroke-opacity: 0.8;
+  stroke-width: 2;
+}
+.cn-neutro .cn-punto {
+  fill: var(--cn-neutro);
+}
+.cn-neutro .cn-aro {
+  stroke: var(--cn-neutro);
+}
+.cn-menta .cn-punto {
+  fill: var(--cn-menta);
+}
+.cn-menta .cn-aro {
+  stroke: var(--cn-menta);
+}
+.cn-violeta .cn-punto {
+  fill: var(--cn-violeta);
+}
+.cn-violeta .cn-aro {
+  stroke: var(--cn-violeta);
+}
+.cn-ambar .cn-punto {
+  fill: var(--cn-ambar);
+}
+.cn-ambar .cn-aro {
+  stroke: var(--cn-ambar);
+}
+.cn-apagado .cn-punto {
+  fill: var(--cn-apagado);
+}
+.cn-apagado .cn-aro {
+  stroke: var(--cn-apagado);
+}
+
+.cn-tenue {
+  opacity: 0.2;
+}
+
+.cn-nombre {
+  fill: var(--cn-texto);
+  font-size: 14px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--cn-fondo);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.cn-cifra {
+  fill: var(--cn-texto-2);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--cn-fondo);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+/* Leyenda */
+.cn-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--cn-texto-2);
+}
+.cn-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cn-muestra {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.cn-muestra.cn-menta {
+  background: var(--cn-menta);
+}
+.cn-muestra.cn-violeta {
+  background: var(--cn-violeta);
+}
+.cn-muestra.cn-ambar {
+  background: var(--cn-ambar);
+}
+.cn-muestra.cn-neutro {
+  background: var(--cn-neutro);
+}
+.cn-muestra.cn-apagado {
+  background: var(--cn-apagado);
+}
+
+/* Panel lateral, con las tarjetas de Belo */
+.cn-panel {
+  background: var(--cn-tarjeta);
+  border: 1px solid var(--cn-borde);
+  border-radius: 20px;
+  padding: 22px;
+}
+.cn-panel h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.cn-dato {
+  padding: 14px 0;
+  border-top: 1px solid var(--cn-borde);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--cn-texto-2);
+}
+.cn-dato:first-of-type {
+  border-top: 0;
+}
+.cn-dato strong {
+  display: block;
+  color: var(--cn-menta);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.cn-vacio {
+  color: var(--cn-texto-2);
+}
