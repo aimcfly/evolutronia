@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
-from importlib import resources
+from pathlib import Path
 
 from evolutronia.domain.models import Dinero, Producto, SolicitudCompra
 
@@ -41,7 +41,7 @@ class CatalogoSimulado:
 
 
 def _cargar() -> list[Producto]:
-    texto = resources.files(__package__).joinpath("productos.json").read_text(encoding="utf-8")
+    texto = Path(__file__).with_name("productos.json").read_text(encoding="utf-8")
     datos = json.loads(texto)
     productos = []
     for p in datos["productos"]:
