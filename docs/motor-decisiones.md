@@ -1,0 +1,125 @@
+# Mapa del motor de decisiones
+
+Dueño: James. Vive en `backend/src/evolutronia/domain/` y es código puro: recibe datos, devuelve una decisión con sus razones. No toca la red ni la base de datos.
+
+## Quién decide qué
+
+| Tipo de pregunta | Quién responde | Ejemplos |
+|---|---|---|
+| Plata, límites, fechas, conteos | **Código**. Siempre | ¿alcanza el cupo?, ¿supera el tope?, ¿venció el código? |
+| Comparación exacta de atributos | **Código** | ¿el conector es USB-C?, ¿la marca está vetada? |
+| Juicio estrecho y cerrado que el código no puede hacer | **Modelo de decisión (Jev)**, con preguntas de sí/no o de opción | ¿este cargador es compatible con esa laptop?, ¿el título contradice la ficha? |
+| Entender lo que la persona escribió y redactar la explicación | **Modelo de lenguaje** | «necesito un cargador para mi laptop» → solicitud estructurada |
+
+Regla de oro: **un modelo nunca decide un monto ni el veredicto.** Aporta señales; el veredicto lo calcula el código. Y toda duda de un modelo degrada hacia «pedir aprobación», nunca hacia «ejecutar».
+
+## Embudo de una compra
+
+```mermaid
+flowchart TD
+    S[Solicitud de compra] --> B[Catálogo: buscar productos]
+    B --> F1{1. Filtros duros<br/>código}
+    F1 -- ninguno pasa --> R[RECHAZAR<br/>con el motivo]
+    F1 -- pasan N --> P[2. Coincidencia por reglas<br/>código: atributos, marca, historial]
+    P --> T[Quedan los 3 mejores]
+    T --> J{3. ¿Hay algo que el código<br/>no pudo resolver?}
+    J -- no --> C
+    J -- sí --> M[Consulta al modelo de decisión<br/>preguntas cerradas, solo finalistas]
+    M -- responde con confianza --> C[4. Control financiero<br/>código: cómo va el mes]
+    M -- duda, falla o no hay clave --> D[marca: requiere revisión humana]
+    D --> C
+    C --> V{5. Veredicto<br/>código}
+    V -- modo automático activo<br/>y monto ≤ tope automático<br/>y coincidencia ≥ umbral<br/>y sin marcas de revisión<br/>y el mes aguanta --> E[EJECUTAR]
+    V -- cualquier otra cosa --> A[PEDIR APROBACIÓN]
+```
+
+### 1. Filtros duros (código)
+
+Un producto se descarta si falla cualquiera. Cada descarte deja su razón.
+
+| Código de razón | Regla |
+|---|---|
+| `SUPERA_CUPO` | precio > cupo disponible del agente |
+| `SUPERA_TOPE_COMPRA` | precio > tope por compra de las reglas |
+| `SUPERA_PRESUPUESTO` | precio > presupuesto máximo de la solicitud |
+| `CATEGORIA_NO_PERMITIDA` | la categoría no está en las permitidas (si hay lista) |
+| `MARCA_VETADA` | la marca está vetada |
+| `MONEDA_DISTINTA` | la moneda del producto no es la del cupo (sin conversión en el MVP) |
+
+Si no queda ningún producto: `RECHAZAR`.
+
+### 2. Coincidencia por reglas (código)
+
+Puntaje de 0 a 100 por producto:
+
+- **Requisitos (hasta 80 puntos):** proporción de atributos pedidos que el producto cumple exactamente. Un atributo que el producto no declara no suma y queda marcado como «sin dato».
+- **Historial (hasta 15 puntos):** marca que la persona ya compró; precio dentro de lo habitual para esa categoría.
+- **Preferencias (hasta 5 puntos):** marca preferida en la solicitud.
+
+Se ordenan por puntaje y, en empate, por menor precio. Siguen los 3 mejores.
+
+### 3. Consulta al modelo de decisión (solo si hace falta)
+
+Ver la sección siguiente. Su resultado puede **subir o bajar** la coincidencia de un finalista dentro de un margen acotado y puede **marcarlo para revisión humana**. No puede revivir un producto descartado en el paso 1.
+
+### 4. Control financiero (código)
+
+Con la situación del mes (ingresos, obligaciones reservadas, gastado):
+
+| Código de razón | Regla | Efecto |
+|---|---|---|
+| `MES_HOLGADO` | después de la compra, las obligaciones siguen cubiertas | ninguno |
+| `COMPROMETE_OBLIGACIONES` | la compra deja obligaciones sin cubrir | fuerza `PEDIR_APROBACION` y lo explica |
+| `GASTO_INUSUAL` | el precio supera con margen lo habitual para esa categoría | fuerza `PEDIR_APROBACION` |
+
+### 5. Veredicto (código)
+
+`EJECUTAR` exige **todo** a la vez: modo automático activado por la persona, monto ≤ tope automático, coincidencia ≥ umbral, ninguna marca de revisión y el mes holgado. Si falta una sola condición: `PEDIR_APROBACION`, con el elegido y dos alternativas.
+
+## Consultas al modelo de decisión: pocas y estratégicas
+
+Un modelo de decisión (Jev) no conversa: recibe un texto y preguntas cerradas, y devuelve respuestas tipadas con su probabilidad. Entra por el puerto `Puntuador`. Principios:
+
+1. **Primero el código.** Solo se consulta cuando queda una pregunta que la comparación exacta no resuelve.
+2. **Solo a los finalistas.** Nunca a todo el catálogo: máximo los 3 que pasaron los pasos 1 y 2.
+3. **Preguntas cerradas y fijas.** Salen de un catálogo versionado en el repo, no se improvisan en cada llamada.
+4. **Con presupuesto.** Tope de consultas por solicitud, tiempo máximo de espera y caché por (producto, pregunta).
+5. **Fallar hacia el humano.** Sin clave, con error, fuera de tiempo o con baja confianza: el motor sigue con las reglas y marca «requiere revisión». La demo funciona igual sin Jev.
+6. **Sin datos de personas.** Solo viaja información del producto y los requisitos técnicos. Nunca nombres, saldos, ingresos ni historial.
+
+El catálogo concreto de consultas (cuáles, cuándo se disparan, con qué umbral) está en [`consultas-modelo-decision.md`](consultas-modelo-decision.md).
+
+## Reparto de un ingreso
+
+```mermaid
+flowchart TD
+    I[Entra un ingreso] --> L[Plan de reparto<br/>lista en orden de prioridad]
+    L --> X{¿Queda plata<br/>por repartir?}
+    X -- sí --> N[Siguiente alcancía del plan:<br/>pide un monto fijo o un % del ingreso]
+    N --> Y{¿Alcanza?}
+    Y -- sí --> O[Asigna lo pedido<br/>razón: CUBIERTO]
+    Y -- no --> Q[Asigna lo que queda<br/>razón: CUBIERTO_PARCIAL]
+    O --> X
+    Q --> X
+    X -- no, o se acabó el plan --> Z[Lo que sobra queda libre<br/>Propuesta + explicación]
+    Z --> W[PEDIR APROBACIÓN<br/>siempre]
+```
+
+- Los porcentajes se calculan sobre el ingreso completo, no sobre lo que va quedando.
+- Las alcancías que quedan sin nada llevan la razón `SIN_FONDOS`.
+- El reparto **siempre** pide aprobación: mueve plata entre cuentas de la persona.
+- La suma de lo asignado más lo libre es exactamente el ingreso. Hay una prueba que lo garantiza.
+
+## Pruebas que no pueden faltar
+
+| Caso | Resultado esperado |
+|---|---|
+| Producto más caro que el cupo | descartado con `SUPERA_CUPO`; si era el único, `RECHAZAR` |
+| Modo automático apagado, todo lo demás perfecto | `PEDIR_APROBACION` |
+| Modo automático, monto sobre el tope automático | `PEDIR_APROBACION` |
+| Modo automático, coincidencia bajo el umbral | `PEDIR_APROBACION` |
+| Modo automático, todo cumple | `EJECUTAR` |
+| El modelo de decisión falla o no hay clave | mismo resultado que sin modelo, más marca de revisión; nunca `EJECUTAR` por culpa del fallo |
+| La compra compromete obligaciones | `PEDIR_APROBACION` con `COMPROMETE_OBLIGACIONES` |
+| Ingreso menor que el plan | cubre en orden; la suma cuadra al centavo |
+| Plan con porcentajes que suman más de 100 | se rechaza al guardar el plan |

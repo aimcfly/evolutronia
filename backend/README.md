@@ -1,0 +1,25 @@
+# Backend — Evolutronia
+
+Python 3.12 + Flask + SQLAlchemy, arquitectura hexagonal. Dueños: Jose (HTTP, persistencia, Belo simulado), James (dominio y motor), Dev 4 (agente, catálogo, explicador).
+
+```bash
+# con uv (recomendado)
+uv sync
+uv run flask --app evolutronia.adapters.inbound.http.app:crear_app run --debug   # http://127.0.0.1:5000/api/health
+uv run ruff check . && uv run ruff format --check . && uv run pytest             # lo mismo que corre CI
+
+# sin uv
+python -m venv .venv && .venv\Scripts\activate    # en macOS/Linux: source .venv/bin/activate
+pip install -e . --group dev
+```
+
+## Dónde va cada cosa
+
+| Carpeta | Qué contiene | Regla |
+|---|---|---|
+| `src/evolutronia/domain/` | Entidades, motor de decisiones, control financiero | Sin Flask, sin SQL, sin red. Con pruebas primero |
+| `src/evolutronia/application/` | Puertos (`ports.py`) y casos de uso | Recibe puertos, nunca adaptadores concretos |
+| `src/evolutronia/adapters/inbound/http/` | Flask | Solo traduce HTTP ↔ casos de uso |
+| `src/evolutronia/adapters/outbound/` | Base de datos, Belo, catálogo, modelos | Uno por puerto |
+
+La plata va siempre en centavos enteros (`Dinero`). Nunca `float`.

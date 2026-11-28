@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# CONFIAVANZ - hook pre-push (control LOCAL).
+#
+# Que hace, antes de que git envie nada:
+#   1. Bloquea el push directo a main o master (incluido borrarlas), salvo que
+#      se corra con PERMITIR_MAIN=1:  PERMITIR_MAIN=1 git push origin main
+#   2. Escanea con gitleaks SOLO los commits que se van a enviar (el rango que
+#      git entrega por stdin), con --redact para no imprimir el secreto.
+#   3. Si gitleaks no esta instalado, FALLA CERRADO: no deja pasar sin escanear.
+#
+# LIMITE HONESTO (plan gratis de GitHub): esto NO es proteccion de rama. Vive en
+# la maquina de quien empuja y se salta a proposito con `git push --no-verify` o
+# borrando el hook. Los repos privados del plan gratis no tienen reglas de rama
+# ni escaneo de secretos en el servidor; este hook y el job de CI son lo que hay.
+#
+# Instalacion (directa, NO via la etapa pre-push de pre-commit: esta solo entrega
+# a los hooks la primera referencia y nunca corre al borrar una rama):
+#   cp .githooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+# Git lo invoca con stdin: "<ref local> <sha local> <ref remota> <sha remota>" por
+# cada referencia que se envia, y este script las revisa todas.
+# Compatible con Git Bash en Windows y con Linux.
+
+set -u
+
+CERO="0000000000000000000000000000000000000000"
+remoto="${1:-origin}"
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  cat >&2 <<'MSG'
+pre-push: BLOQUEADO. gitleaks no esta instalado, y sin el no se puede revisar
+que el push no lleve secretos (este hook falla cerrado a proposito).
+Instalalo y reintenta:
+  Windows: winget install gitleaks.gitleaks
+  macOS:   brew install gitleaks
+  Linux:   descarga el binario de https://github.com/gitleaks/gitleaks/releases
+Si de verdad quieres saltarte el control: git push --no-verify (queda bajo tu responsabilidad).
+MSG
+  exit 1
+fi
+
+# Reunir las referencias a enviar: "lsha rref rsha" por linea de stdin.
+lineas=()
+if [ ! -t 0 ]; then
+  while read -r lref lsha rref rsha; do
+    [ -n "${lsha:-}" ] && lineas+=("$lsha $rref $rsha")
+  done
+fi
+if [ "${#lineas[@]}" -eq 0 ]; then
+  echo "pre-push: git no entrego referencias a enviar; no hay nada que revisar." >&2
+  exit 0
+fi
+
+estado=0
+for linea in "${lineas[@]}"; do
+  read -r lsha rref rsha <<<"$linea"
+  rama="${rref#refs/heads/}"
+
+  if [ "$rama" = "main" ] || [ "$rama" = "master" ]; then
+    if [ "${PERMITIR_MAIN:-}" != "1" ]; then
+      echo "pre-push: BLOQUEADO. Push directo a '$rama'. Trabaja en una rama y abre un PR." >&2
+      echo "Si es intencional: PERMITIR_MAIN=1 git push ..." >&2
+      estado=1
+      continue
+    fi
+  fi
+
+  # Borrado de una referencia remota: no hay commits que escanear.
+  if [ "$lsha" = "$CERO" ]; then
+    continue
+  fi
+
+  # Rango: lo nuevo respecto a lo que el remoto ya tiene. Rama nueva (o sha remoto
+  # desconocido aqui) = commits alcanzables que ningun remoto conoce.
+  if [ "$rsha" != "$CERO" ] && git cat-file -e "${rsha}^{commit}" 2>/dev/null; then
+    rango="${rsha}..${lsha}"
+  else
+    rango="${lsha} --not --remotes=${remoto}"
+  fi
+
+  if ! gitleaks git --redact --verbose --no-banner --log-opts="$rango" . >&2; then
+    echo "pre-push: BLOQUEADO. gitleaks encontro un posible secreto en los commits a enviar ($rref)." >&2
+    echo "Quitalo del historial (no basta con borrarlo en un commit nuevo) y rota la credencial." >&2
+    estado=1
+  fi
+done
+
+exit "$estado"

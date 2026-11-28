@@ -1,0 +1,551 @@
+openapi: 3.0.3
+info:
+  title: Evolutronia — Agente de compras con cupo
+  version: 0.1.0
+  description: |
+    Contrato entre el frontend y el backend. Se cambia solo por PR, avisando en Discord.
+
+    Convenciones:
+    - Toda la plata va en **centavos enteros** (`centavos`) más `moneda`. Nunca decimales.
+    - Fechas en ISO 8601 UTC.
+    - Errores: `{ "error": { "codigo": "CUPO_INSUFICIENTE", "mensaje": "..." } }`.
+    - MVP con un solo usuario de demostración: no hay login.
+servers:
+  - url: /api
+
+paths:
+  /health:
+    get:
+      summary: Estado del servicio
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { estado: ok }
+
+  /cuenta:
+    get:
+      summary: Saldo principal de la persona en Belo (simulado)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cuenta" }
+
+  /agentes:
+    get:
+      summary: Lista los agentes (en el MVP, uno)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Agente" }
+    post:
+      summary: Crea el agente con su cupo inicial y sus reglas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, cupo, reglas]
+              properties:
+                nombre: { type: string, example: Agente de compras }
+                cupo: { $ref: "#/components/schemas/Dinero" }
+                reglas: { $ref: "#/components/schemas/Reglas" }
+      responses:
+        "201":
+          description: Creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Agente" }
+        "409": { $ref: "#/components/responses/Error" } # SALDO_INSUFICIENTE
+
+  /agentes/{agenteId}:
+    parameters: [{ $ref: "#/components/parameters/agenteId" }]
+    get:
+      summary: Agente con su cupo disponible y sus reglas
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Agente" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /agentes/{agenteId}/reglas:
+    parameters: [{ $ref: "#/components/parameters/agenteId" }]
+    put:
+      summary: Reemplaza las reglas. Solo la persona; el agente nunca llama a esto.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Reglas" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Agente" }
+        "422": { $ref: "#/components/responses/Error" } # REGLAS_INVALIDAS
+
+  /agentes/{agenteId}/cupo:
+    parameters: [{ $ref: "#/components/parameters/agenteId" }]
+    post:
+      summary: Pasa plata del saldo principal al cupo del agente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [monto]
+              properties:
+                monto: { $ref: "#/components/schemas/Dinero" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Agente" }
+        "409": { $ref: "#/components/responses/Error" } # SALDO_INSUFICIENTE
+
+  /agentes/{agenteId}/solicitudes:
+    parameters: [{ $ref: "#/components/parameters/agenteId" }]
+    post:
+      summary: Pide una compra. Devuelve candidatos, veredicto y explicación.
+      description: |
+        Según el veredicto:
+        - `EJECUTAR`: ya se pagó; viene `movimiento`.
+        - `PEDIR_APROBACION`: viene `operacion` pendiente.
+        - `RECHAZAR`: no viene ninguno de los dos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SolicitudNueva" }
+      responses:
+        "201":
+          description: Evaluada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Solicitud" }
+
+  /solicitudes/{solicitudId}:
+    get:
+      summary: Una solicitud ya evaluada
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Solicitud" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /operaciones:
+    get:
+      summary: Bandeja de aprobación (compras y repartos)
+      parameters:
+        - name: estado
+          in: query
+          schema: { $ref: "#/components/schemas/EstadoOperacion" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Operacion" }
+
+  /operaciones/{operacionId}/aprobar:
+    post:
+      summary: La persona aprueba con su código. Ejecuta la compra o el reparto.
+      description: Idempotente. Repetir la llamada devuelve el mismo movimiento.
+      parameters:
+        - { name: operacionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [codigo]
+              properties:
+                codigo: { type: string, example: "482913" }
+      responses:
+        "200":
+          description: Pagada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Movimiento" }
+        "403": { $ref: "#/components/responses/Error" } # CODIGO_INVALIDO
+        "409": { $ref: "#/components/responses/Error" } # CUPO_INSUFICIENTE, SALDO_INSUFICIENTE, REGLAS_CAMBIARON
+        "410": { $ref: "#/components/responses/Error" } # OPERACION_VENCIDA
+
+  /operaciones/{operacionId}/rechazar:
+    post:
+      summary: La persona rechaza la operación
+      parameters:
+        - { name: operacionId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Rechazada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Operacion" }
+
+  /movimientos:
+    get:
+      summary: Historial con la explicación de cada movimiento (compras y repartos)
+      parameters:
+        - { name: agente_id, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Movimiento" }
+
+  /finanzas:
+    get:
+      summary: Situación del mes, alcancías y plan de reparto
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Finanzas" }
+
+  /finanzas/plan:
+    put:
+      summary: Reemplaza el plan de reparto. El orden de la lista es la prioridad.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanReparto" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Finanzas" }
+        "422": { $ref: "#/components/responses/Error" } # PLAN_INVALIDO
+
+  /finanzas/ingresos:
+    post:
+      summary: Entra un ingreso. El agente propone cómo repartirlo; no mueve nada aún.
+      description: |
+        Devuelve la propuesta y una operación `REPARTO` pendiente. Al aprobarla
+        (mismo endpoint de aprobar) se hacen las transferencias a las alcancías.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [monto, concepto]
+              properties:
+                monto: { $ref: "#/components/schemas/Dinero" }
+                concepto: { type: string, example: Pago cliente de Chile }
+      responses:
+        "201":
+          description: Propuesta lista
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PropuestaReparto" }
+
+  /chat:
+    post:
+      summary: Conversación con el agente (opcional; requiere clave de modelo)
+      description: |
+        Convierte lenguaje natural en una solicitud. Por dentro usa los mismos
+        casos de uso que el formulario; no tiene permisos extra.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agente_id, mensaje]
+              properties:
+                agente_id: { type: string }
+                mensaje: { type: string, example: Necesito un cargador para mi laptop, máximo 40 dólares }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [respuesta]
+                properties:
+                  respuesta: { type: string }
+                  solicitud: { $ref: "#/components/schemas/Solicitud" }
+        "503": { $ref: "#/components/responses/Error" } # CHAT_NO_DISPONIBLE (sin clave)
+
+components:
+  parameters:
+    agenteId:
+      name: agenteId
+      in: path
+      required: true
+      schema: { type: string }
+
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [codigo, mensaje]
+                properties:
+                  codigo: { type: string, example: CUPO_INSUFICIENTE }
+                  mensaje: { type: string, example: El cupo disponible no alcanza para esta compra. }
+
+  schemas:
+    Dinero:
+      type: object
+      required: [centavos, moneda]
+      properties:
+        centavos: { type: integer, example: 3905, description: "Entero. 3905 = 39.05" }
+        moneda: { type: string, example: USD }
+
+    Cuenta:
+      type: object
+      required: [saldo_principal]
+      properties:
+        saldo_principal: { $ref: "#/components/schemas/Dinero" }
+
+    Reglas:
+      type: object
+      required: [tope_por_compra, umbral_coincidencia, automatico]
+      properties:
+        tope_por_compra: { $ref: "#/components/schemas/Dinero" }
+        categorias_permitidas:
+          type: array
+          items: { type: string }
+          description: Vacío = cualquier categoría.
+        marcas_vetadas:
+          type: array
+          items: { type: string }
+        umbral_coincidencia: { type: integer, minimum: 0, maximum: 100, example: 80 }
+        automatico:
+          type: boolean
+          description: Si es false (por defecto), toda compra pide aprobación.
+        tope_automatico:
+          allOf: [{ $ref: "#/components/schemas/Dinero" }]
+          nullable: true
+          description: Obligatorio si automatico es true. No puede superar tope_por_compra.
+
+    Agente:
+      type: object
+      required: [id, nombre, cupo_disponible, reglas]
+      properties:
+        id: { type: string }
+        nombre: { type: string }
+        cupo_disponible: { $ref: "#/components/schemas/Dinero" }
+        reglas: { $ref: "#/components/schemas/Reglas" }
+
+    SolicitudNueva:
+      type: object
+      required: [descripcion, categoria, presupuesto_max]
+      properties:
+        descripcion: { type: string, example: Cargador para laptop Lenovo ThinkPad E14 }
+        categoria: { type: string, example: electronica }
+        presupuesto_max: { $ref: "#/components/schemas/Dinero" }
+        atributos:
+          type: object
+          additionalProperties: { type: string }
+          example: { conector: USB-C, potencia: 65W }
+        marcas_preferidas:
+          type: array
+          items: { type: string }
+
+    Producto:
+      type: object
+      required: [id, titulo, marca, categoria, precio, comercio]
+      properties:
+        id: { type: string }
+        titulo: { type: string }
+        marca: { type: string }
+        categoria: { type: string }
+        precio: { $ref: "#/components/schemas/Dinero" }
+        comercio: { type: string, example: Tienda simulada }
+        atributos:
+          type: object
+          additionalProperties: { type: string }
+
+    Razon:
+      type: object
+      required: [codigo, texto, cumple]
+      properties:
+        codigo: { type: string, example: DENTRO_DEL_CUPO }
+        texto: { type: string, example: Cuesta USD 39.05 y quedan USD 100.00 de cupo. }
+        cumple: { type: boolean }
+
+    Candidato:
+      type: object
+      required: [producto, coincidencia, razones]
+      properties:
+        producto: { $ref: "#/components/schemas/Producto" }
+        coincidencia: { type: integer, minimum: 0, maximum: 100 }
+        razones:
+          type: array
+          items: { $ref: "#/components/schemas/Razon" }
+
+    Veredicto:
+      type: string
+      enum: [EJECUTAR, PEDIR_APROBACION, RECHAZAR]
+
+    Decision:
+      type: object
+      required: [veredicto, alternativas, razones, explicacion]
+      properties:
+        veredicto: { $ref: "#/components/schemas/Veredicto" }
+        elegido:
+          allOf: [{ $ref: "#/components/schemas/Candidato" }]
+          nullable: true
+        alternativas:
+          type: array
+          items: { $ref: "#/components/schemas/Candidato" }
+        razones:
+          type: array
+          items: { $ref: "#/components/schemas/Razon" }
+        explicacion:
+          type: string
+          description: Qué decidió, por qué y con cuánta plata, en lenguaje simple.
+
+    Solicitud:
+      allOf:
+        - $ref: "#/components/schemas/SolicitudNueva"
+        - type: object
+          required: [id, agente_id, decision]
+          properties:
+            id: { type: string }
+            agente_id: { type: string }
+            decision: { $ref: "#/components/schemas/Decision" }
+            operacion:
+              allOf: [{ $ref: "#/components/schemas/Operacion" }]
+              nullable: true
+            movimiento:
+              allOf: [{ $ref: "#/components/schemas/Movimiento" }]
+              nullable: true
+
+    EstadoOperacion:
+      type: string
+      enum: [PENDIENTE, APROBADA, RECHAZADA, VENCIDA, EJECUTADA]
+
+    Operacion:
+      type: object
+      required: [id, tipo, monto, estado, vence_en, resumen]
+      properties:
+        id: { type: string }
+        tipo: { type: string, enum: [COMPRA, REPARTO] }
+        resumen: { type: string, example: "Comprar cargador 65W USB-C por USD 39.05" }
+        agente_id: { type: string, nullable: true }
+        solicitud_id: { type: string, nullable: true }
+        monto: { $ref: "#/components/schemas/Dinero" }
+        estado: { $ref: "#/components/schemas/EstadoOperacion" }
+        vence_en: { type: string, format: date-time }
+        codigo_demo:
+          type: string
+          nullable: true
+          description: |
+            Solo en modo demostración: el código que en Belo real llega por correo.
+            La UI lo muestra en una «bandeja de correo simulada».
+
+    Movimiento:
+      type: object
+      required: [id, tipo, operacion_id, monto, fecha, explicacion]
+      properties:
+        id: { type: string }
+        tipo: { type: string, enum: [COMPRA, REPARTO] }
+        agente_id: { type: string, nullable: true }
+        operacion_id: { type: string }
+        monto: { $ref: "#/components/schemas/Dinero" }
+        fecha: { type: string, format: date-time }
+        explicacion: { type: string }
+        cupo_despues:
+          allOf: [{ $ref: "#/components/schemas/Dinero" }]
+          nullable: true
+          description: Solo en COMPRA.
+
+    Alcancia:
+      type: object
+      required: [nombre, saldo]
+      properties:
+        nombre: { type: string, example: impuestos, description: "El cupo de un agente es `agente:<id>`." }
+        saldo: { $ref: "#/components/schemas/Dinero" }
+
+    ReglaReparto:
+      type: object
+      required: [alcancia, tipo, valor]
+      properties:
+        alcancia: { type: string, example: alquiler }
+        tipo: { type: string, enum: [FIJO, PORCENTAJE] }
+        valor:
+          type: integer
+          description: Centavos si es FIJO; porcentaje 0-100 del ingreso si es PORCENTAJE.
+          example: 25000
+
+    PlanReparto:
+      type: object
+      required: [reglas]
+      properties:
+        reglas:
+          type: array
+          description: En orden de prioridad. Si el ingreso no alcanza, se cubre de arriba hacia abajo.
+          items: { $ref: "#/components/schemas/ReglaReparto" }
+
+    AporteReparto:
+      type: object
+      required: [alcancia, pedido, asignado, razon]
+      properties:
+        alcancia: { type: string }
+        pedido: { $ref: "#/components/schemas/Dinero" }
+        asignado: { $ref: "#/components/schemas/Dinero" }
+        razon: { $ref: "#/components/schemas/Razon" }
+
+    PropuestaReparto:
+      type: object
+      required: [ingreso, aportes, libre, explicacion, operacion]
+      properties:
+        ingreso: { $ref: "#/components/schemas/Dinero" }
+        aportes:
+          type: array
+          items: { $ref: "#/components/schemas/AporteReparto" }
+        libre: { $ref: "#/components/schemas/Dinero" }
+        explicacion: { type: string }
+        operacion: { $ref: "#/components/schemas/Operacion" }
+
+    Finanzas:
+      type: object
+      required: [ingresos_del_mes, obligaciones_reservadas, gastado_en_el_mes, libre, alcancias, plan]
+      properties:
+        ingresos_del_mes: { $ref: "#/components/schemas/Dinero" }
+        obligaciones_reservadas: { $ref: "#/components/schemas/Dinero" }
+        gastado_en_el_mes: { $ref: "#/components/schemas/Dinero" }
+        libre:
+          allOf: [{ $ref: "#/components/schemas/Dinero" }]
+          description: Saldo principal sin comprometer.
+        alcancias:
+          type: array
+          items: { $ref: "#/components/schemas/Alcancia" }
+        plan: { $ref: "#/components/schemas/PlanReparto" }
