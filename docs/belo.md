@@ -167,3 +167,20 @@ Resumen de la transcripción (no se sube: tiene nombres de participantes).
 **El hueco:** no encontramos ninguna billetera que ofrezca hoy un agente para personas que actúe con reglas entre fronteras. En el pitch se dice «ninguno lo ofrece hoy», sin afirmar más. Lo que la competencia no copia rápido: el reparto en varias monedas (el colchón en dólares que rinden) y el cobro de ventas en los 13 países de Belo.
 
 Fuentes: Infobae y El Cronista (ARQ), arqfinance.com, Global66, La República, Latam Fintech, Finextra (Prometeo), Open Banking Expo (Belvo), Latin Times (Nequi).
+
+## La app por dentro (capturas del 28-nov, versión 7.26.0)
+
+Capturas de una cuenta del equipo; no se suben porque muestran datos personales.
+
+- **Menú «Usar mi plata»:** compra automática, monedas de pago, **belopay**, cambiar monedas, comprar BTC, **tarjeta global**, **Saving pots** (las alcancías), pagar con Pix, **belo benefits**, estadías con descuento y belo air.
+- **Traer plata:** retirar de Payoneer, depositar USDT, depositar pesos colombianos.
+- **Entre fronteras:** transferencia mundial, enviar USDT, bolívares, cripto y euros. **Pagar en Latinoamérica con QR** desde el saldo: Argentina, Perú, Bolivia, Colombia y Brasil.
+- **Mi plata:** saldo total en la moneda que elija la persona. Lo disponible puede rendir: **COLt (pesos colombianos digitales) con 14,24 %**, y «hasta +14,24 %» al sumar monedas. Lo reservado va en las Saving pots.
+- **Tarjeta global:** Visa Platinum **virtual**, emitida en el exterior (compras internacionales sin impuestos), gratis, en Google Pay, hasta 3 tarjetas virtuales por año, y pide un saldo mayor a 25 USDT.
+
+**Qué usamos de esto:**
+- El colchón del reparto puede guardarse en una moneda que rinde: COLt o USDT. Es el ejemplo del pitch: «tu emergencia en COLt rinde 14 %».
+- El botón «Pagar con Belo» de la página de venta es **belopay**.
+- La tarjeta del agente es **una de las 3 tarjetas virtuales** que la persona puede pedir: una tarjeta solo para el agente, con su cupo.
+- Los beneficios para el comprador vienen de **belo benefits** (falta ver qué incluye).
+- La UI de la demo debería sentirse como Belo: fondo oscuro, acento verde menta y violeta.
