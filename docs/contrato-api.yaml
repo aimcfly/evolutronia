@@ -259,6 +259,10 @@ paths:
               properties:
                 monto: { $ref: "#/components/schemas/Dinero" }
                 concepto: { type: string, example: Pago cliente de Chile }
+                tipo:
+                  type: string
+                  enum: [pago_de_cliente, reembolso, prestamo, transferencia_propia, otro]
+                  description: Opcional. Si no viene, lo sugiere Jev; reembolso, préstamo y transferencia propia no reservan impuestos.
       responses:
         "201":
           description: Propuesta lista
@@ -553,6 +557,8 @@ components:
       type: object
       required: [ingreso, aportes, libre, explicacion, operacion]
       properties:
+        tipo_ingreso: { type: string, example: pago_de_cliente, description: "O sin_clasificar" }
+        origen_tipo: { type: string, enum: [persona, modelo, sin_clasificar] }
         ingreso: { $ref: "#/components/schemas/Dinero" }
         aportes:
           type: array
@@ -594,3 +600,7 @@ components:
           type: array
           items: { $ref: "#/components/schemas/Alcancia" }
         plan: { $ref: "#/components/schemas/PlanReparto" }
+        alertas:
+          type: array
+          description: Cobros raros detectados (duplicado, inusual; con Jev, posible suscripción o cobro sospechoso). Solo avisan.
+          items: { $ref: "#/components/schemas/Razon" }

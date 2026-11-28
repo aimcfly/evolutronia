@@ -75,6 +75,12 @@ Ninguna respuesta produce `EJECUTAR` ni `RECHAZAR` por sí sola. El «% de coinc
 **Uso:** prellena el tipo en la propuesta de reparto (un reembolso o un préstamo no reservan impuestos). La propuesta siempre pide aprobación.
 **Umbral:** confianza ≥ 0,6, las dos órdenes coinciden y margen ≥ 0,2. Si no, queda «sin clasificar» y la persona elige.
 
+## Consulta 3 — `revisar_cobro` (vigilar cobros)
+
+**Cuándo:** se registra un gasto o una compra. **Qué viaja:** solo el concepto, limpio de correos, teléfonos y números largos. **Preguntas:** `es_suscripcion` y `cobro_no_reconocible` (sí / no). **Uso:** con ≥ 0,85 o ≥ 0,70 suma las alertas `MODELO_POSIBLE_SUSCRIPCION` o `MODELO_COBRO_SOSPECHOSO`. El duplicado y el monto inusual los detecta el código. Las alertas solo avisan: nunca bloquean ni mueven plata.
+
+**En el código:** `domain/ingresos.py` (consulta 2, con dos órdenes, umbral y margen), `domain/cobros.py` (consulta 3) y `RevisorJev.clasificar_ingreso()` / `senales_cobro()`. Prueba real del 28-nov: «Pago factura cliente Valparaíso» → pago de cliente; «Reembolso Amazon» → reembolso; «NETFLIX.COM» → suscripción 0,89; «PAYPAL *XJ7K2 TEST 1.00» → sospechoso 0,78.
+
 ## Presupuesto
 
 | Límite | Valor |
