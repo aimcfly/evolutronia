@@ -184,3 +184,16 @@ Capturas de una cuenta del equipo; no se suben porque muestran datos personales.
 - La tarjeta del agente es **una de las 3 tarjetas virtuales** que la persona puede pedir: una tarjeta solo para el agente, con su cupo.
 - Los beneficios para el comprador vienen de **belo benefits** (falta ver qué incluye).
 - La UI de la demo debería sentirse como Belo: fondo oscuro, acento verde menta y violeta.
+
+## Prueba real del link de pago (28-nov)
+
+James creó en la app un link de pago por COP 100.000, lo abrió y lo pagó desde su banco. Flujo observado:
+
+1. El link llega por WhatsApp y abre una **página web** de Belo, no la app.
+2. Pide nombre, cédula, correo y banco del que paga.
+3. Abre la app del banco (Bancolombia), que pide su propia validación de seguridad.
+4. Se confirma la transacción y la plata entra a Belo.
+
+**Qué significa:** en Colombia, quien paga **no necesita tener Belo**: paga desde su banco por una página web (el flujo parece PSE). Falta confirmarlo con alguien sin cuenta de Belo: que abra un link y llegue hasta el formulario, sin pagar.
+
+**Para la skill de ventas:** la gran fricción («el comprador tiene que descargar Belo») desaparece. El comprador paga desde su banco sin instalar nada, y descargar Belo pasa a ser una opción con beneficios, no un requisito. El link de pago que antes dábamos por simulado **existe de verdad para cobros en pesos**; lo que seguimos simulando es crearlo por API y recibir el aviso automático (webhook) cuando se paga.
