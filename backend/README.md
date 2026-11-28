@@ -1,6 +1,6 @@
 # Backend — Evolutronia
 
-Python 3.12 + FastAPI + SQLAlchemy, arquitectura hexagonal. Dueños: Jose (HTTP, persistencia, Belo simulado), James (dominio y motor), Dev 4 (agente, catálogo, explicador).
+Python 3.12 + FastAPI + SQLAlchemy, arquitectura hexagonal. Dueños: Jose (HTTP, persistencia, Belo simulado), James (dominio y motor), Fernanda (agente, catálogo, explicador, Dropi simulado).
 
 ```bash
 # con uv (recomendado)
