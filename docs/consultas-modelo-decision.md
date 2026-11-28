@@ -1,5 +1,7 @@
 # Consultas al modelo de decisión (Jev)
 
+![Mapa de decisiones con Jev](img/mapa-decisiones-jev.png)
+
 Complemento de [`motor-decisiones.md`](motor-decisiones.md). Diseño inicial: **los umbrales son puntos de partida sin calibrar** y ninguna consulta se ha ejecutado todavía.
 
 ## La regla de un solo sentido
