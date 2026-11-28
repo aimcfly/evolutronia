@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from evolutronia.adapters.inbound.http import agentes, finanzas, salud
+from evolutronia.adapters.inbound.http import agentes, demo, finanzas, salud
 from evolutronia.adapters.outbound.agentes_memoria import (
     InMemoryAgentRepository,
 )
@@ -18,6 +18,7 @@ from evolutronia.adapters.outbound.belo.simulado import (
 from evolutronia.adapters.outbound.finanzas_memoria import InMemoryFinanzasRepository
 from evolutronia.adapters.outbound.puntuador.jev import RevisorJev, revisor_desde_entorno
 from evolutronia.application.agentes import AgentError, AgentService
+from evolutronia.application.demo import SALDO_INICIAL, sembrar_mes
 from evolutronia.application.finanzas import FinanzasError, FinanzasService
 from evolutronia.application.ports import BeloGateway, RepositorioAgentes
 from evolutronia.domain.models import Dinero
@@ -73,7 +74,8 @@ def crear_app(
     app = FastAPI(title="Evolutronia", version="0.1.0")
 
     if belo is None:
-        belo = SimulatedBeloGateway(Dinero(100000, "USD"))
+        inicial = SALDO_INICIAL if demo.modo_demo() else 100000
+        belo = SimulatedBeloGateway(Dinero(inicial, "USD"))
 
     if repositorio_agentes is None:
         repositorio_agentes = InMemoryAgentRepository()
@@ -106,6 +108,11 @@ def crear_app(
     app.include_router(salud.router)
     app.include_router(agentes.router)
     app.include_router(finanzas.router)
+    app.include_router(demo.router)
+
+    # Modo demostración: arranca con el mes de ejemplo ya cargado.
+    if demo.modo_demo():
+        app.state.demo = sembrar_mes(belo, app.state.agent_service, app.state.finanzas)
 
     return app
 

@@ -17,6 +17,7 @@ Crea un archivo `.env` en la raíz del repo (está en `.gitignore`; el repo es p
 | `TYPESAFE_API_KEY` | Clave de Jev, el modelo de decisión para requisitos difusos | vacío → puntuador por reglas |
 | `JEV_MODO` | `apagado` o `activo`. Aunque haya clave, no se consulta si está apagado | `apagado` |
 | `JEV_TOPE_DIARIO` | Máximo de llamadas a Jev por día (luego el motor sigue por reglas) | `200` |
+| `EVOLUTRONIA_DEMO` | `1` = modo demostración: arranca con el mes de ejemplo cargado (`application/demo.py`) y habilita `POST /api/demo/reiniciar` | vacío (apagado) |
 | `DATABASE_URL` | Base de datos | `sqlite:///evolutronia.db` |
 | `BELO_ADAPTADOR` | `simulado` o `mcp` | `simulado` |
 

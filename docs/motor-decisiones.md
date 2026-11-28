@@ -122,6 +122,7 @@ flowchart TD
 - Las alcancías que quedan sin nada llevan la razón `SIN_FONDOS`.
 - El reparto **siempre** pide aprobación: mueve plata entre cuentas de la persona.
 - La suma de lo asignado más lo libre es exactamente el ingreso. Hay una prueba que lo garantiza.
+- **Limitación conocida:** una regla `FIJO` se aplica a cada ingreso (si entran cuatro pagos, el alquiler fijo se pediría cuatro veces). En la demo el plan usa porcentajes. Lo correcto, pendiente: que el `FIJO` se descuente de lo que ya se cubrió en el mes.
 - Cada alcancía puede guardarse en otra moneda (`moneda`, ej. el colchón de emergencia en USDT, que rinde). El motor solo lo informa (`moneda_destino`); la conversión la hace el gateway de Belo (simulado) al ejecutar.
 - Un plan se valida al guardarlo: sin alcancías repetidas, sin valores negativos y con porcentajes que no sumen más de 100. Código: `domain/reparto.py`.
 
