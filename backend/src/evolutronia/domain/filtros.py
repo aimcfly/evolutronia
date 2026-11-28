@@ -93,6 +93,15 @@ def _razones_de_descarte(
             )
         )
 
+    vinculados = {c.casefold() for c in reglas.comercios_vinculados}
+    if vinculados and producto.comercio.casefold() not in vinculados:
+        razones.append(
+            _no(
+                "COMERCIO_NO_VINCULADO",
+                f"Es de «{producto.comercio}», un comercio que no vinculaste al agente.",
+            )
+        )
+
     vetada = _marca_vetada(producto, reglas.marcas_vetadas)
     if vetada is not None:
         razones.append(_no("MARCA_VETADA", f"Es de una marca que vetaste: {vetada}."))

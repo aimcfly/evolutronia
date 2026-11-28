@@ -52,6 +52,7 @@ Un producto se descarta si falla cualquiera. Cada descarte deja su razón.
 | `SUPERA_PRESUPUESTO` | precio > presupuesto máximo de la solicitud |
 | `CATEGORIA_NO_PERMITIDA` | la categoría no está en las permitidas (si hay lista) |
 | `MARCA_VETADA` | la marca está vetada (se busca en el campo marca y también dentro del título) |
+| `COMERCIO_NO_VINCULADO` | el comercio no está entre los vinculados por la persona (si hay lista) |
 | `MONEDA_DISTINTA` | la moneda del producto no es la del cupo (sin conversión en el MVP) |
 
 Si no queda ningún producto: `RECHAZAR`.
@@ -61,7 +62,9 @@ Si no queda ningún producto: `RECHAZAR`.
 Puntaje de 0 a 100 por producto:
 
 - **Requisitos (hasta 80 puntos):** proporción de atributos pedidos que el producto cumple exactamente. Un atributo que el producto no declara no suma y queda marcado como «sin dato».
-- **Historial (hasta 15 puntos):** marca que la persona ya compró; precio dentro de lo habitual para esa categoría.
+- **Historial (hasta 15 puntos):** marca que la persona ya compró (10); precio dentro de lo habitual para esa categoría, hasta 10 % por encima (5).
+- Sin requisitos pedidos, los 80 puntos se dan por cumplidos. Todo en enteros.
+- Códigos de razón: `REQUISITO_CUMPLE`, `REQUISITO_NO_CUMPLE`, `REQUISITO_SIN_DATO` (candidato a revisión del modelo), `MARCA_CONOCIDA`, `PRECIO_HABITUAL`, `MARCA_PREFERIDA`. Código: `domain/coincidencia.py`.
 - **Preferencias (hasta 5 puntos):** marca preferida en la solicitud.
 
 Se ordenan por puntaje y, en empate, por menor precio. Siguen los 3 mejores.
@@ -83,6 +86,8 @@ Con la situación del mes (ingresos, obligaciones reservadas, gastado):
 ### 5. Veredicto (código)
 
 `EJECUTAR` exige **todo** a la vez: modo automático activado por la persona, monto ≤ tope automático, coincidencia ≥ umbral, ninguna razón `MODELO_*` en el elegido (todos sus requisitos los verificó el código) y el mes holgado. Si falta una sola condición: `PEDIR_APROBACION`, con el elegido y dos alternativas.
+
+Razones del veredicto: `AUTOMATICO_APAGADO`, `SUPERA_TOPE_AUTOMATICO` (también si no hay tope automático), `BAJO_UMBRAL`, `REQUISITOS_SIN_VERIFICAR` (el elegido tiene `REQUISITO_SIN_DATO` o alguna `MODELO_*`), más las del paso 4. Sin productos tras los filtros: `RECHAZAR` con `SIN_CANDIDATOS` y el motivo de cada descarte. Gasto inusual: más de 50 % sobre lo habitual en la categoría. Código: `domain/decidir.py` y `domain/control_financiero.py`.
 
 ## Consultas al modelo de decisión: pocas y estratégicas
 

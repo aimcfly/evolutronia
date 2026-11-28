@@ -345,6 +345,10 @@ components:
         marcas_vetadas:
           type: array
           items: { type: string }
+        comercios_vinculados:
+          type: array
+          items: { type: string }
+          description: Comercios donde el agente puede comprar. Vacío = cualquiera.
         umbral_coincidencia: { type: integer, minimum: 0, maximum: 100, example: 80 }
         automatico:
           type: boolean
