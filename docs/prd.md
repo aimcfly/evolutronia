@@ -1,3 +1,10 @@
+---
+tipo: prd
+estado: vigente
+actualizado: 2026-11-28
+tags: [producto]
+---
+
 # PRD — El agente que ordena tu plata y compra sin poder pasarse
 
 Reto Belo «Banca agéntica», Hackathon 30X. Equipo Evolutronia. De dónde sale cada parte: [`ideas.md`](ideas.md).

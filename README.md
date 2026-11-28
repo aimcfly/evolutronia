@@ -7,6 +7,24 @@ Cuando te entra un pago, el agente propone cómo repartirlo en tus alcancías de
 
 > El límite no es una promesa del modelo: es un saldo separado que se agota.
 
+```mermaid
+flowchart LR
+    I[Entra un ingreso<br/>PayPal, Payoneer, clientes] --> R{Reparto por prioridad<br/>la persona aprueba}
+    R --> A[Alquiler]
+    R --> T[Impuestos]
+    R --> E[Emergencia]
+    R --> C[Cupo del agente]
+    C --> M{Motor de decisiones<br/>reglas + Jev}
+    M -->|pide aprobación| P[La persona aprueba<br/>con código]
+    M -->|rechaza| X[No compra y explica]
+    P --> H[Historial explicado<br/>y mapa de la plata]
+    A --> H
+    T --> H
+    E --> H
+```
+
+Belo te ayuda a cobrar. Esto es el departamento de finanzas que un freelancer no tiene.
+
 ## Estado
 
 En construcción. Hoy existen la base del repo, el contrato de la API, los modelos del dominio y la documentación. Las funcionalidades se están desarrollando.
@@ -40,6 +58,7 @@ No hace falta ninguna clave. Detalle en [`backend/README.md`](backend/README.md)
 
 | Documento | Para qué |
 |---|---|
+| [`docs/README.md`](docs/README.md) | **Empieza aquí**: el mapa de todo el proyecto (también es una bóveda de Obsidian) |
 | [`docs/prd.md`](docs/prd.md) | Qué construimos y para quién |
 | [`docs/ideas.md`](docs/ideas.md) | Cómo se unen las ideas del equipo y por qué puede ganar |
 | [`docs/arquitectura.md`](docs/arquitectura.md) | Cómo está armado |

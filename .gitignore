@@ -33,6 +33,10 @@ coverage/
 # Consultas a modelos de decisión: pueden llevar datos de prueba
 .jev/
 
+# Configuración personal de Obsidian: workspace con rutas locales y posibles plugins.
+# No se sube nunca (CI lo verifica).
+.obsidian/
+
 # Capturas del navegador automatizado
 .playwright-mcp/
 

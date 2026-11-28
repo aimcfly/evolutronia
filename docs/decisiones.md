@@ -1,3 +1,10 @@
+---
+tipo: decision
+estado: vigente
+actualizado: 2026-11-28
+tags: [decisiones]
+---
+
 # Decisiones
 
 Una línea por decisión: qué, por qué y qué la haría cambiar. Las del equipo se tomaron en la reunión del 28-nov-2026; las marcadas como propuesta las puede corregir cualquiera por PR.

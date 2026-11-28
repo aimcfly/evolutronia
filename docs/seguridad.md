@@ -1,3 +1,10 @@
+---
+tipo: diseño
+estado: vigente
+actualizado: 2026-11-28
+tags: [seguridad]
+---
+
 # Seguridad
 
 Este proyecto es un agente que mueve plata, en un repo público. Partimos de que alguien va a intentar romperlo.

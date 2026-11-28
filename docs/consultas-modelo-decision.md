@@ -1,3 +1,10 @@
+---
+tipo: diseño
+estado: vigente
+actualizado: 2026-11-28
+tags: [motor, jev]
+---
+
 # Consultas al modelo de decisión (Jev)
 
 ![Mapa de decisiones con Jev](img/mapa-decisiones-jev.png)

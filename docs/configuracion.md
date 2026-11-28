@@ -1,3 +1,10 @@
+---
+tipo: referencia
+estado: vigente
+actualizado: 2026-11-28
+tags: [configuracion]
+---
+
 # Configuración
 
 Todo funciona **sin ninguna clave**: el agente usa el modo formulario, el puntuador por reglas y el Belo simulado. Las claves solo activan extras.

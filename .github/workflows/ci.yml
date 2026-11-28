@@ -69,6 +69,14 @@ jobs:
           fetch-depth: 0 # gitleaks escanea el historial, no solo el último commit
           persist-credentials: false
       - run: bash .github/scripts/escanear-secretos.sh
+      # La carpeta .obsidian/ puede traer plugins que ejecutan código en la
+      # máquina de quien abra la bóveda. Nunca entra al repo.
+      - name: Sin configuración de Obsidian en el repo
+        run: |
+          if git ls-files | grep -q '\.obsidian/'; then
+            echo "Hay archivos de .obsidian/ en el repo. Quítalos: pueden ejecutar código en otras máquinas."
+            exit 1
+          fi
 
   semgrep:
     runs-on: ubuntu-latest

@@ -1,6 +1,31 @@
+---
+tipo: idea
+estado: vigente
+actualizado: 2026-11-28
+tags: [producto, pitch]
+---
+
 # De las ideas de la reunión al producto
 
 En la reunión del 28-nov salieron varias ideas. No compiten: son etapas del mismo recorrido de la plata. Este documento dice dónde quedó cada una.
+
+## El problema de fondo
+
+Belo resuelve **el cobro**: que la plata llegue del exterior rápido y en dólares digitales. Lo que nadie le resuelve a un freelancer es **lo que pasa después**: la plata entra irregular y por varios lados, en los meses buenos se gasta, en los malos no alcanza, y no sabe a dónde se le fue. Una empresa tiene un departamento de finanzas; un freelancer no. Ver [ingresos variables](conceptos/ingresos-variables.md).
+
+La propia Compra automática de Belo pide un monto y una frecuencia fijos: asume un ingreso estable, que es justo lo que esta persona no tiene.
+
+> **Belo te ayuda a cobrar. Nosotros te damos el departamento de finanzas que no tienes:** reparte en proporción a lo que de verdad te entró, compra por ti sin poder pasarse, y te muestra a dónde se fue cada peso y quién lo movió.
+
+## La escalera de confianza
+
+Nadie le entrega su plata a un agente el primer día. El producto se recorre en tres escalones, y cada uno cumple una exigencia del reto:
+
+| Escalón | Qué hace | Exigencia del reto |
+|---|---|---|
+| 1. **Ver** | [Mapa de la plata](conceptos/mapa-de-la-plata.md): de dónde entra, a dónde va, quién la movió *(propuesta)* | Transparencia |
+| 2. **Ordenar** | [Reparto de ingresos](conceptos/reparto-de-ingresos.md) por prioridad en [alcancías](conceptos/alcancias.md) | Reglas claras |
+| 3. **Delegar** | El agente compra con su [cupo](conceptos/cupo-del-agente.md) | Control humano |
 
 ## El ciclo que las une
 
@@ -30,6 +55,7 @@ La pieza que lo hace viable hoy: **Belo ya tiene alcancías**, y su MCP permite 
 | Reglas en JSON/Markdown; un solo comercio simulado; tope de US$100 | Chiara | Reglas editables, catálogo simulado | **MVP** |
 | Vendedor que cobra en varios países (dropshipping) y sufre con los pagos | James | Etapa ①: es la persona del pitch; sus cobros son los ingresos variables | **Pitch** + ingreso en otra moneda como extra |
 | Mirar los problemas que Belo resuelve y no lo obvio: fricción, costos, varias monedas | James | El ángulo del pitch: no es «otro agente de ahorro», es el ciclo completo | **Pitch** |
+| Mapa de la plata: cuánto entra, a dónde se va, en porcentajes, como un mapa | James | Escalón «ver»: [mapa de la plata](conceptos/mapa-de-la-plata.md) | **Propuesta** |
 | Compras recurrentes («el primer martes de cada mes») | Chiara | Solicitudes programadas | **Extra** |
 | Varios agentes, cada uno con su cupo | James | El diseño lo soporta (cada agente = una alcancía); el MVP muestra uno | **Extra** |
 | Agente por WhatsApp | James | Otro adaptador de entrada sobre los mismos casos de uso | **Extra** |

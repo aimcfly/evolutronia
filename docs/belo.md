@@ -1,3 +1,10 @@
+---
+tipo: referencia
+estado: vigente
+actualizado: 2026-11-28
+tags: [belo]
+---
+
 # Belo: lo que sabemos de la plataforma
 
 Conocimiento para el equipo y sus agentes. Cada dato dice de dónde salió; lo no confirmado está marcado.

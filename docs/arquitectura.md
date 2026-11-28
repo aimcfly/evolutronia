@@ -1,3 +1,10 @@
+---
+tipo: diseño
+estado: vigente
+actualizado: 2026-11-28
+tags: [arquitectura]
+---
+
 # Arquitectura
 
 Monorepo con arquitectura hexagonal (puertos y adaptadores).

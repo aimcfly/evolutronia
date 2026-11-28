@@ -1,3 +1,10 @@
+---
+tipo: diseño
+estado: vigente
+actualizado: 2026-11-28
+tags: [motor]
+---
+
 # Mapa del motor de decisiones
 
 Dueño: James. Vive en `backend/src/evolutronia/domain/` y es código puro: recibe datos, devuelve una decisión con sus razones. No toca la red ni la base de datos.

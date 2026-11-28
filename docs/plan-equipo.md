@@ -1,3 +1,10 @@
+---
+tipo: plan
+estado: vigente
+actualizado: 2026-11-28
+tags: [equipo]
+---
+
 # Plan de trabajo
 
 Todo lo que hay que hacer para llegar a un prototipo funcional y a los entregables del reto: qué frentes hay, quién lleva cada uno, en qué orden y cómo sabemos que terminó. Reglas de ramas y PR: [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
