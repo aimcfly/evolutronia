@@ -59,6 +59,12 @@ En el motor: si el producto elegido tiene alguna razón con código `MODELO_*`, 
 
 Ninguna respuesta produce `EJECUTAR` ni `RECHAZAR` por sí sola. El «% de coincidencia» lo arma el código (requisitos cumplidos sobre totales); la probabilidad del modelo no es ese porcentaje.
 
+**En el código:** `domain/revision_modelo.py`.
+- `armar_consulta()` arma la lista blanca: título recortado a 300 caracteres, marca, hasta 4 atributos y hasta 4 requisitos pendientes. Una prueba verifica que no viajan ids, la descripción libre, el precio ni el comercio.
+- `aplicar_revision()` aplica los umbrales de esta tabla y reordena: primero va lo limpio; al final, lo que contradice o trae instrucciones.
+- `sin_modelo()` es el revisor cuando no hay clave.
+- `decidir(..., revisar=...)` acepta el revisor como opción. Si falla, sigue por reglas con `SIN_MODELO`. Si inventa productos, se ignoran. El adaptador de red de Jev implementa ese revisor.
+
 ## Consulta 2 — `clasificar_ingreso` (extra)
 
 **Cuándo:** se registra un ingreso con concepto en texto libre y la persona no eligió el tipo.
