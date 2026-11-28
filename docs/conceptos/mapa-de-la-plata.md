@@ -20,13 +20,13 @@ flowchart LR
     P[PayPal 40 %] --> S((Ingresos del mes))
     C[Cliente de Chile 35 %] --> S
     W[Wise 25 %] --> S
-    S --> AL[Alquiler 40 %]
+    S --> AL[Alquiler 33 %]
     S --> IM[Impuestos 15 %]
     S --> EM[Emergencia 10 %]
-    S --> CU[Cupo del agente 15 %]
-    S --> LI[Libre 20 %]
-    CU --> CO[Componentes 60 % del cupo]
-    CU --> QU[Queda 40 % del cupo]
+    S --> CU[Cupo del agente 10 %]
+    S --> LI[Libre 32 %]
+    CU --> CO[Compras del agente 38 % del cupo]
+    CU --> QU[Queda 62 % del cupo]
 ```
 
 - **Izquierda:** de dónde entró la plata.
