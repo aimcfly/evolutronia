@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mapa de tu plata</title>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
+    <style>
+      .viz-root {
+        color-scheme: light;
+        --page: #f6f4ef;
+        --surface-1: #ffffff;
+        --text-primary: #191919;
+        --text-secondary: #666666;
+        --border: rgba(11, 11, 11, 0.1);
+        --series-tu: #257de0;
+        --series-aprobado: #f47230;
+        --series-previa: #00b894;
+        --neutral: #c9c5bb;
+        --node: #3a3833;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        width: 1600px;
+        background: var(--page);
+        color: var(--text-primary);
+        font: 18px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding: 40px 48px 36px;
+      }
+      .cab { display: flex; justify-content: space-between; align-items: flex-end; }
+      h1 { font-size: 38px; letter-spacing: -0.5px; line-height: 1.1; }
+      .sub { color: var(--text-secondary); font-size: 20px; margin-top: 6px; }
+      .boceto {
+        font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+        color: var(--text-secondary); border: 1.5px dashed #b9b4a8; border-radius: 999px; padding: 6px 14px;
+      }
+      .cuerpo { display: grid; grid-template-columns: 1fr 360px; gap: 24px; margin-top: 22px; }
+      .lienzo { background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px 10px; }
+      .leyenda { display: flex; gap: 22px; flex-wrap: wrap; font-size: 16px; color: var(--text-secondary); margin-bottom: 6px; }
+      .leyenda span { display: inline-flex; align-items: center; gap: 8px; }
+      .leyenda i { width: 22px; height: 10px; border-radius: 3px; display: inline-block; }
+      svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .nombre { font-size: 16px; font-weight: 650; fill: var(--text-primary); }
+      .halo text { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+      .cifra { font-size: 14px; fill: var(--text-secondary); }
+      .col { font-size: 13px; font-weight: 700; letter-spacing: 1px; fill: var(--text-secondary); text-transform: uppercase; }
+      .lado { display: flex; flex-direction: column; gap: 16px; }
+      .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+      .tile small { display: block; font-size: 14px; color: var(--text-secondary); }
+      .tile b { font-size: 28px; letter-spacing: -0.5px; }
+      .tile.ancho { grid-column: 1 / -1; }
+      .tarjeta { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; border-left: 6px solid var(--series-aprobado); }
+      .tarjeta .et { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-secondary); }
+      .tarjeta h3 { font-size: 21px; margin: 4px 0 2px; }
+      .tarjeta .monto { font-size: 17px; color: var(--text-secondary); margin-bottom: 10px; }
+      .tarjeta p { font-size: 16px; margin-top: 6px; }
+      .tarjeta ul { padding-left: 18px; font-size: 15px; color: #3b3832; margin-top: 6px; }
+      .pie { margin-top: 16px; color: var(--text-secondary); font-size: 15px; display: flex; justify-content: space-between; }
+    </style>
+  </head>
+  <body class="viz-root">
+    <div class="cab">
+      <div>
+        <h1>Mapa de tu plata · noviembre</h1>
+        <p class="sub">De dónde entró, a dónde fue y quién la movió. Cada tramo se toca y se explica.</p>
+      </div>
+      <span class="boceto">Boceto · datos de ejemplo</span>
+    </div>
+
+    <div class="cuerpo">
+      <div class="lienzo">
+        <div class="leyenda" role="list" aria-label="Quién movió la plata">
+          <span role="listitem"><i style="background: var(--series-tu)"></i>Tú (tus gastos y el reparto que aprobaste)</span>
+          <span role="listitem"><i style="background: var(--series-aprobado)"></i>Tu agente, con tu aprobación</span>
+          <span role="listitem"><i style="background: var(--series-previa)"></i>Tu agente, con autorización previa</span>
+          <span role="listitem"><i style="background: var(--neutral)"></i>Entró o sigue guardado</span>
+        </div>
+        <svg id="mapa" width="1050" height="780" role="img" aria-label="Diagrama de flujo de los ingresos del mes hacia alcancías y gastos"></svg>
+      </div>
+
+      <div class="lado">
+        <div class="tiles">
+          <div class="tile ancho"><small>Entró este mes</small><b>US$ 1.500</b></div>
+          <div class="tile"><small>Se gastó</small><b>US$ 867</b></div>
+          <div class="tile"><small>Sigue guardado</small><b>US$ 633</b></div>
+          <div class="tile ancho"><small>Gastó tu agente</small><b>US$ 57,45</b> <small>3,8 % de lo que entró · 38 % de su cupo</small></div>
+        </div>
+
+        <div class="tarjeta">
+          <div class="et">Al tocar un tramo</div>
+          <h3>Cargador 65 W USB-C</h3>
+          <div class="monto">US$ 39,05 · del cupo del agente · 28-nov</div>
+          <p><b>Lo compró tu agente, con tu aprobación.</b></p>
+          <ul>
+            <li>Coincidencia 92 % con lo que pediste</li>
+            <li>Marca que ya compraste antes</li>
+            <li>Revisado por Jev: compatible con tu laptop</li>
+            <li>El mes aguantaba: alquiler e impuestos cubiertos</li>
+          </ul>
+          <p>Quedan US$ 92,55 en el cupo.</p>
+        </div>
+
+        <div class="tarjeta" style="border-left-color: var(--series-previa)">
+          <div class="et">Otro tramo</div>
+          <h3>Componentes (resistencias)</h3>
+          <div class="monto">US$ 18,40 · 27-nov</div>
+          <p><b>Lo compró tu agente con autorización previa:</b> estaba bajo tu tope de US$ 25 y todo lo verificó el código.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pie">
+      <span>Escalón 1 de la escalera de confianza: ver → ordenar → delegar.</span>
+      <span>Evolutronia · reto Belo «Banca agéntica»</span>
+    </div>
+
+    <script>
+      const nodos = [
+        { id: "PayPal" }, { id: "Cliente de Chile" }, { id: "Wise" },
+        { id: "Entró este mes" },
+        { id: "Alquiler" }, { id: "Impuestos" }, { id: "Emergencia" }, { id: "Cupo del agente" }, { id: "Libre" },
+        { id: "Alquiler pagado" }, { id: "Impuestos guardados" }, { id: "Emergencia guardada" },
+        { id: "Cargador 65 W" }, { id: "Componentes" }, { id: "Cupo sin usar" },
+        { id: "Gastos del día a día" }, { id: "Libre disponible" },
+      ];
+      const tramos = [
+        ["PayPal", "Entró este mes", 600, "entra"],
+        ["Cliente de Chile", "Entró este mes", 525, "entra"],
+        ["Wise", "Entró este mes", 375, "entra"],
+        ["Entró este mes", "Alquiler", 500, "tu"],
+        ["Entró este mes", "Impuestos", 225, "tu"],
+        ["Entró este mes", "Emergencia", 150, "tu"],
+        ["Entró este mes", "Cupo del agente", 150, "tu"],
+        ["Entró este mes", "Libre", 475, "tu"],
+        ["Alquiler", "Alquiler pagado", 500, "tu"],
+        ["Impuestos", "Impuestos guardados", 225, "guardado"],
+        ["Emergencia", "Emergencia guardada", 150, "guardado"],
+        ["Cupo del agente", "Cargador 65 W", 39.05, "aprobado"],
+        ["Cupo del agente", "Componentes", 18.4, "previa"],
+        ["Cupo del agente", "Cupo sin usar", 92.55, "guardado"],
+        ["Libre", "Gastos del día a día", 310, "tu"],
+        ["Libre", "Libre disponible", 165, "guardado"],
+      ].map(([source, target, value, quien]) => ({ source, target, value, quien }));
+
+      const TOTAL = 1500;
+      const color = {
+        entra: "var(--neutral)", guardado: "var(--neutral)",
+        tu: "var(--series-tu)", aprobado: "var(--series-aprobado)", previa: "var(--series-previa)",
+      };
+      const quienTexto = {
+        entra: "Entró a tu cuenta", guardado: "Sigue guardado", tu: "Tú",
+        aprobado: "Tu agente, con tu aprobación", previa: "Tu agente, con autorización previa",
+      };
+      const fmt = (v) => "US$ " + v.toLocaleString("es-CO", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+      const pct = (v) => (v / TOTAL * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 }) + " %";
+
+      const svg = d3.select("#mapa");
+      const W = +svg.attr("width"), H = +svg.attr("height");
+      const margen = { top: 34, right: 265, bottom: 8, left: 150 };
+
+      const sankey = d3.sankey()
+        .nodeId((d) => d.id)
+        .nodeWidth(14)
+        .nodePadding(30)
+        .nodeSort(null)
+        .extent([[margen.left, margen.top], [W - margen.right, H - margen.bottom]]);
+
+      const { nodes, links } = sankey({ nodes: nodos.map((d) => ({ ...d })), links: tramos.map((d) => ({ ...d })) });
+
+      const columnas = ["De dónde entró", "", "A qué alcancía fue", "En qué terminó"];
+      const xs = [...new Set(nodes.map((n) => n.x0))].sort((a, b) => a - b);
+      xs.forEach((x, i) => {
+        if (!columnas[i]) return;
+        svg.append("text").attr("class", "col").attr("x", i === 0 ? x + 14 : x).attr("y", 16)
+          .attr("text-anchor", i === 0 ? "end" : "start").text(columnas[i]);
+      });
+
+      svg.append("g").attr("fill", "none")
+        .selectAll("path").data(links).join("path")
+        .attr("d", d3.sankeyLinkHorizontal())
+        .attr("stroke", (d) => color[d.quien])
+        .attr("stroke-opacity", (d) => (d.quien === "entra" || d.quien === "guardado" ? 0.55 : 0.62))
+        .attr("stroke-width", (d) => Math.max(2, d.width - 2))
+        .append("title")
+        .text((d) => `${d.source.id} → ${d.target.id}\n${fmt(d.value)} · ${pct(d.value)} de lo que entró\n${quienTexto[d.quien]}`);
+
+      svg.append("g").selectAll("rect").data(nodes).join("rect")
+        .attr("x", (d) => d.x0).attr("y", (d) => d.y0)
+        .attr("width", (d) => d.x1 - d.x0).attr("height", (d) => Math.max(3, d.y1 - d.y0))
+        .attr("rx", 4).attr("fill", "var(--node)")
+        .append("title").text((d) => `${d.id}: ${fmt(d.value)} · ${pct(d.value)}`);
+
+      const etiquetas = svg.append("g").selectAll("g").data(nodes).join("g")
+        .attr("transform", (d) => {
+          const izquierda = d.x0 < margen.left + 5;
+          const centro = d.id === "Entró este mes";
+          const x = izquierda ? d.x0 - 10 : d.x1 + 10;
+          const y = centro ? d.y0 - 30 : (d.y0 + d.y1) / 2;
+          return `translate(${centro ? d.x0 - 4 : x},${y})`;
+        })
+        .attr("text-anchor", (d) => (d.x0 < margen.left + 5 ? "end" : "start"));
+      etiquetas.attr("class", "halo");
+      etiquetas.each(function (d) {
+        const g = d3.select(this);
+        if (d.y1 - d.y0 < 26) {
+          const t = g.append("text").attr("dy", "0.35em");
+          t.append("tspan").attr("class", "nombre").text(d.id + "  ");
+          t.append("tspan").attr("class", "cifra").text(`${fmt(d.value)} · ${pct(d.value)}`);
+        } else {
+          g.append("text").attr("class", "nombre").attr("dy", "-0.15em").text(d.id);
+          g.append("text").attr("class", "cifra").attr("dy", "1.1em").text(`${fmt(d.value)} · ${pct(d.value)}`);
+        }
+      });
+    </script>
+  </body>
+</html>
