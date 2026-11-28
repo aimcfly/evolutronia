@@ -49,7 +49,7 @@ El cerebro: código puro, sin base de datos ni red. Mapa completo en [`motor-dec
 
 ### 3.2 Backend — Jose
 
-Flask. Traduce el contrato ([`contrato-api.yaml`](contrato-api.yaml)) a casos de uso.
+FastAPI. Traduce el contrato ([`contrato-api.yaml`](contrato-api.yaml)) a casos de uso.
 
 - Casos de uso: crear agente, asignar cupo, cambiar reglas, solicitar compra, aprobar, rechazar, registrar ingreso, guardar plan de reparto, listar operaciones y movimientos.
 - Flujo de aprobación: código de un solo uso, vencimiento a los 15 minutos, intentos limitados, revalidación antes de pagar, idempotencia.

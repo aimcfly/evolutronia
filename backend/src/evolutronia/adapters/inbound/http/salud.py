@@ -1,12 +1,12 @@
-"""Estado del servicio. Sirve de ejemplo: un blueprint por recurso del contrato."""
+"""Estado del servicio. Sirve de ejemplo: un router por recurso del contrato."""
 
 from __future__ import annotations
 
-from flask import Blueprint
+from fastapi import APIRouter
 
-bp = Blueprint("salud", __name__, url_prefix="/api")
+router = APIRouter(prefix="/api", tags=["salud"])
 
 
-@bp.get("/health")
+@router.get("/health")
 def health() -> dict[str, str]:
     return {"estado": "ok"}

@@ -4,7 +4,7 @@ React + Vite + TypeScript. Dueña: Chiara.
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173 — /api se reenvía al backend en :5000
+npm run dev      # http://localhost:5173 — /api se reenvía al backend en :8000
 npm run check    # lint + formato + tipos + pruebas (lo mismo que corre CI)
 ```
 
