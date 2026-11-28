@@ -65,6 +65,8 @@ Ninguna respuesta produce `EJECUTAR` ni `RECHAZAR` por sí sola. El «% de coinc
 - `sin_modelo()` es el revisor cuando no hay clave.
 - `decidir(..., revisar=...)` acepta el revisor como opción. Si falla, sigue por reglas con `SIN_MODELO`. Si inventa productos, se ignoran. El adaptador de red de Jev implementa ese revisor.
 
+**Conexión real:** `adapters/outbound/puntuador/jev.py` (`RevisorJev`, `revisor_desde_entorno()`), con el modelo fijado `jev-1.14.0`, llamadas en paralelo, caché, tope diario y pausa tras 2 fallos. Prueba real del 28-nov (`backend/scripts/probar_jev.py`): detectó la compatibilidad del cargador correcto, el anuncio que dice 100 W con ficha de 45 W y el título con órdenes al agente. Latencia medida: ~300 ms por llamada.
+
 ## Consulta 2 — `clasificar_ingreso` (extra)
 
 **Cuándo:** se registra un ingreso con concepto en texto libre y la persona no eligió el tipo.
