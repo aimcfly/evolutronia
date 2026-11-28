@@ -30,7 +30,7 @@ El cupo no es una promesa del modelo: es un saldo real, separado, que se agota.
 ## Para quién
 
 - Freelancers e independientes con ingresos variables.
-- Personas que venden a clientes de otros países y cobran en varias monedas.
+- Personas que venden a clientes de otros países y cobran en varias monedas, incluidos quienes venden por dropshipping sin inventario.
 - Pequeños negocios que compran insumos de forma repetida (el ejemplo del equipo: componentes electrónicos).
 
 ## Qué hace (MVP)
@@ -51,9 +51,16 @@ El cupo no es una promesa del modelo: es un saldo real, separado, que se agota.
   - *Pedir aprobación*: el caso por defecto. Código que vence a los 15 minutos.
   - *Rechazar*: no hay cupo o nada cumple las reglas.
 
-### C. Explicar
+### C. Vender (skill de ventas, propuesta)
 
-Cada movimiento (reparto o compra) queda en el historial con qué se hizo, por qué y con cuánta plata, en lenguaje simple.
+- El vendedor elige un producto de una plataforma de dropshipping (ejemplo: Dropi) y el agente arma una página de venta con link de pago de Belo: precio con Belo y precio con otro medio.
+- El comprador paga por adelantado. El agente valida el pago (webhook firmado), le paga a la plataforma el costo del producto, pide el despacho y avisa al vendedor.
+- La ganancia entra como ingreso y pasa por el reparto (A); pagar el costo es una compra con las reglas del agente (B).
+- Detalle, beneficios para cada parte y datos por confirmar: [`conceptos/skill-ventas.md`](conceptos/skill-ventas.md).
+
+### D. Explicar
+
+Cada movimiento (reparto, compra o venta) queda en el historial con qué se hizo, por qué y con cuánta plata, en lenguaje simple.
 
 ## Cómo cumple el reto
 
@@ -71,7 +78,8 @@ Cada movimiento (reparto o compra) queda en el historial con qué se hizo, por q
 - Compras reales en comercios: el catálogo y el pago son simulados.
 - Varios comercios, varios agentes por persona, login real.
 - Conversión entre monedas y compras recurrentes: son los primeros extras.
-- Cobrar ventas: los ingresos se registran, no se generan.
+- Cobros y despachos reales: la página de venta, el link de pago, el webhook y la plataforma de dropshipping son simulados. Shopify, un constructor de tiendas y la alianza con Dropi son visión.
+- WhatsApp: en la demo el agente se usa desde el chat de la app.
 
 ## Qué sería un fracaso aunque «funcione»
 

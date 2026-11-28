@@ -136,6 +136,19 @@ Reglas y amenazas en [`seguridad.md`](seguridad.md). Tareas concretas:
 - Ensayo con cronómetro. Video de respaldo grabado.
 - Diapositivas mínimas: el ciclo de la plata, las tres exigencias del reto y cómo las cumplimos, el mapa a los productos de Belo.
 
+### 3.13 Skill de ventas (propuesta, pendiente de aprobar) — repartida por capas
+
+Detalle en [`conceptos/skill-ventas.md`](conceptos/skill-ventas.md). Una sola venta de punta a punta, todo simulado.
+
+| Quién | Tarea |
+|---|---|
+| James | En `domain/`, con la prueba primero: validar el pago (firma, monto, pedido, una sola vez), decidir el despacho, calcular la ganancia y mandarla al reparto |
+| Jose | Belo simulado: crear link de pago, pagar link, webhook firmado; plataforma de dropshipping simulada (catálogo pequeño, pagar costo, orden de despacho); endpoints en el contrato |
+| Chiara | Página de venta (dos precios, invitación a Belo, rótulo «Belo simulado») y aviso de venta al vendedor |
+| Dev 4 | Productos de ejemplo de la tienda y la venta dentro del guion de la demo |
+
+Se recorta antes que la compra: si falta tiempo, la venta queda solo en el pitch.
+
 ## 4. Quién lleva qué
 
 | Quién | Frentes | Carpetas propias |
