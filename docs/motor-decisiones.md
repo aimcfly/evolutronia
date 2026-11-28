@@ -87,6 +87,8 @@ Con la situación del mes (ingresos, obligaciones reservadas, gastado):
 
 `EJECUTAR` exige **todo** a la vez: modo automático activado por la persona, monto ≤ tope automático, coincidencia ≥ umbral, ninguna razón `MODELO_*` en el elegido (todos sus requisitos los verificó el código) y el mes holgado. Si falta una sola condición: `PEDIR_APROBACION`, con el elegido y dos alternativas.
 
+Razones del veredicto: `AUTOMATICO_APAGADO`, `SUPERA_TOPE_AUTOMATICO` (también si no hay tope automático), `BAJO_UMBRAL`, `REQUISITOS_SIN_VERIFICAR` (el elegido tiene `REQUISITO_SIN_DATO` o alguna `MODELO_*`), más las del paso 4. Sin productos tras los filtros: `RECHAZAR` con `SIN_CANDIDATOS` y el motivo de cada descarte. Gasto inusual: más de 50 % sobre lo habitual en la categoría. Código: `domain/decidir.py` y `domain/control_financiero.py`.
+
 ## Consultas al modelo de decisión: pocas y estratégicas
 
 Un modelo de decisión (Jev) no conversa: recibe un texto y preguntas cerradas, y devuelve respuestas tipadas con su probabilidad. Entra por el puerto `Puntuador`. Principios:
