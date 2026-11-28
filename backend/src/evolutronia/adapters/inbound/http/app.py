@@ -8,14 +8,16 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from evolutronia.adapters.inbound.http import agentes, salud
+from evolutronia.adapters.inbound.http import agentes, finanzas, salud
 from evolutronia.adapters.outbound.agentes_memoria import (
     InMemoryAgentRepository,
 )
 from evolutronia.adapters.outbound.belo.simulado import (
     SimulatedBeloGateway,
 )
+from evolutronia.adapters.outbound.finanzas_memoria import InMemoryFinanzasRepository
 from evolutronia.application.agentes import AgentError, AgentService
+from evolutronia.application.finanzas import FinanzasError, FinanzasService
 from evolutronia.application.ports import BeloGateway, RepositorioAgentes
 from evolutronia.domain.models import Dinero
 
@@ -32,6 +34,16 @@ async def agent_error(
                 "mensaje": exc.message,
             }
         },
+    )
+
+
+async def finanzas_error(
+    request: Request,
+    exc: FinanzasError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status,
+        content={"error": {"codigo": exc.code, "mensaje": exc.message}},
     )
 
 
@@ -72,7 +84,10 @@ def crear_app(
         repositorio_agentes,
     )
 
+    app.state.finanzas = FinanzasService(belo, InMemoryFinanzasRepository())
+
     app.add_exception_handler(AgentError, agent_error)
+    app.add_exception_handler(FinanzasError, finanzas_error)
     app.add_exception_handler(
         RequestValidationError,
         validation_error,
@@ -80,6 +95,7 @@ def crear_app(
 
     app.include_router(salud.router)
     app.include_router(agentes.router)
+    app.include_router(finanzas.router)
 
     return app
 
