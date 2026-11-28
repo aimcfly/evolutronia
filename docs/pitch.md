@@ -19,6 +19,12 @@ Lo que Belo pidió en su sesión y el pitch debe nombrar con sus palabras: «sep
 
 Casi todos los equipos van a mostrar «un agente que compra con límites». Nuestra diferencia: la [skill de ventas](conceptos/skill-ventas.md) le trae a Belo clientes nuevos; las compras cuidan a los que ya tiene.
 
+## Frente a la competencia
+
+> «ARQ, Airtm y Global66 te guardan los dólares. Ninguno los ordena por ti. Con Evolutronia, Belo es la primera billetera donde un agente cobra, reparte y compra por ti, con tus reglas, en 13 países.»
+
+Detalle y fuentes: [belo.md](belo.md#competencia-directa-investigación-del-28-nov). Lo propio de Belo que el agente aprovecha: plata entre fronteras, dólares digitales que rinden y cambio entre monedas latinoamericanas sin comisión.
+
 ## Guion
 
 **[0:00–0:20] Gancho.** «Todos los equipos de hoy le enseñaron a un agente a gastar tu plata. Nosotros le enseñamos a ganarla primero. Evolutronia es un agente dentro de Belo que vende por ti y compra por ti, y no puede pasarse ni un centavo de lo que le permites.»

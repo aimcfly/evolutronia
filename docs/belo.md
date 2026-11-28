@@ -152,3 +152,18 @@ Resumen de la transcripción (no se sube: tiene nombres de participantes).
 - El reparto y la compra con presupuesto y aprobación responden casi literalmente a lo que Belo pidió. Son el centro del pitch.
 - La skill de ventas se presenta como **cobrar ventas entre fronteras** (compradores en otros países), no como dropshipping en sí, para quedar en el foco de Belo y lejos del otro reto («Plata sin fronteras»).
 - El link de pago real hoy es para dólares desde EE. UU.; el nuestro para compradores latinoamericanos es simulado y es roadmap.
+
+## Competencia directa (investigación del 28-nov)
+
+| Competidor | Qué tiene | Qué le falta frente a Belo + nuestro agente |
+|---|---|---|
+| ARQ (antes DolarApp; nuevo nombre desde marzo de 2026, levantó US$70 millones, más de 2 millones de usuarios según la empresa) | Dólares y euros digitales (USDC), pagos internacionales con tarifa fija de US$3, tarjeta, pago de facturas | Opera en 4 países (MX, AR, CO, BR); sin agente |
+| Airtm | Saldo en USDC, cuentas personales y de negocio, recarga P2P | Sin agente ni reparto |
+| Global66 | Dólares fiat, envíos | Sin agente |
+| Lemon | Billetera cripto con tarjeta | Sin agente |
+| Nequi (Colombia) | Asistente que sugiere ahorrar | Solo sugiere; no actúa con reglas ni entre fronteras |
+| Prometeo, Belvo (MCP) | Infraestructura de «banca agéntica» para empresas | No es un producto para personas |
+
+**El hueco:** no encontramos ninguna billetera que ofrezca hoy un agente para personas que actúe con reglas entre fronteras. En el pitch se dice «ninguno lo ofrece hoy», sin afirmar más. Lo que la competencia no copia rápido: el reparto en varias monedas (el colchón en dólares que rinden) y el cobro de ventas en los 13 países de Belo.
+
+Fuentes: Infobae y El Cronista (ARQ), arqfinance.com, Global66, La República, Latam Fintech, Finextra (Prometeo), Open Banking Expo (Belvo), Latin Times (Nequi).
