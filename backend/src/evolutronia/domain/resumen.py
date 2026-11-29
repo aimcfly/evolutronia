@@ -34,26 +34,26 @@ def resumir_mes(mapa: Mapa, alertas: Iterable[Razon] = ()) -> tuple[str, ...]:
     gastado = sum(t.monto.centavos for t in compras)
     aprobadas = sum(1 for t in compras if t.actor == Actor.AGENTE_CON_APROBACION)
 
+    origen = "fuente" if len(fuentes) == 1 else "fuentes"
+    entrada = (
+        f"Este mes entraron {_fmt(mapa.total.centavos, moneda)} desde {len(fuentes)} {origen}."
+    )
     frases = [
-        f"Este mes entraron {_fmt(mapa.total.centavos, moneda)} desde "
-        f"{len(fuentes)} {'fuente' if len(fuentes) == 1 else 'fuentes'}.",
+        entrada,
         f"Antes de gastar, apartaste {_fmt(apartado, moneda)} para tus obligaciones.",
     ]
     if compras:
         previas = len(compras) - aprobadas
-        frases.append(
-            f"Tu agente gastó {_fmt(gastado, moneda)} de su cupo de {_fmt(cupo, moneda)} en "
-            f"{len(compras)} {'compra' if len(compras) == 1 else 'compras'}: "
-            f"{aprobadas} aprobadas por ti y {previas} con autorización previa."
-        )
+        compra = "compra" if len(compras) == 1 else "compras"
+        detalle = f"{aprobadas} aprobadas por ti y {previas} con autorización previa."
+        gasto = f"Tu agente gastó {_fmt(gastado, moneda)} de su cupo de {_fmt(cupo, moneda)}"
+        frases.append(f"{gasto} en {len(compras)} {compra}: {detalle}")
     else:
         frases.append(f"Tu agente no compró nada; su cupo de {_fmt(cupo, moneda)} sigue intacto.")
     avisos = list(alertas)
     if avisos:
-        frases.append(
-            f"Te avisó de {len(avisos)} {'cobro raro' if len(avisos) == 1 else 'cobros raros'}: "
-            f"{avisos[0].texto}"
-        )
+        raros = "cobro raro" if len(avisos) == 1 else "cobros raros"
+        frases.append(f"Te avisó de {len(avisos)} {raros}: {avisos[0].texto}")
     return tuple(frases)
 
 

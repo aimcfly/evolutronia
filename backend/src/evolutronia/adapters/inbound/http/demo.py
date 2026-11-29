@@ -74,26 +74,28 @@ class GuardiaDemo:
             return True
 
 
+async def guardia_demo(request: Request, siguiente):
+    """Middleware de la demo pública: limpia tras inactividad y limita escrituras."""
+    guardia: GuardiaDemo = request.app.guardia_demo
+    if guardia.toca_reiniciar():
+        reiniciar_estado(request.app)
+    if request.method in {"POST", "PUT"} and request.url.path != "/api/demo/reiniciar":
+        visitante = request.client.host if request.client else "desconocido"
+        if not guardia.permitir_escritura(visitante):
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "error": {
+                        "codigo": "DEMASIADAS_SOLICITUDES",
+                        "mensaje": "Vas muy rápido. Espera un minuto y vuelve a intentar.",
+                    }
+                },
+            )
+    return await siguiente(request)
+
+
 def proteger(app, guardia: GuardiaDemo | None = None) -> None:
     """En modo demo: reinicio por inactividad y límite de escrituras por visitante."""
-    guardia = guardia or GuardiaDemo()
     # Vive en la app (no en app.state) para sobrevivir a los reinicios del estado.
-    app.guardia_demo = guardia
-
-    @app.middleware("http")
-    async def guardia_demo(request: Request, siguiente):
-        if guardia.toca_reiniciar():
-            reiniciar_estado(request.app)
-        if request.method in {"POST", "PUT"} and request.url.path != "/api/demo/reiniciar":
-            visitante = request.client.host if request.client else "desconocido"
-            if not guardia.permitir_escritura(visitante):
-                return JSONResponse(
-                    status_code=429,
-                    content={
-                        "error": {
-                            "codigo": "DEMASIADAS_SOLICITUDES",
-                            "mensaje": "Vas muy rápido. Espera un minuto y vuelve a intentar.",
-                        }
-                    },
-                )
-        return await siguiente(request)
+    app.guardia_demo = guardia or GuardiaDemo()
+    app.middleware("http")(guardia_demo)
