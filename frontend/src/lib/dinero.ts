@@ -21,3 +21,16 @@ export function formatearDinero({ centavos, moneda }: Dinero): string {
   const prefijo = moneda === 'USD' ? 'US$' : moneda
   return `${signo}${prefijo} ${agruparMiles(unidades)},${resto}`
 }
+
+// Convierte texto ingresado por la persona ("39,05", "39.05", "100") a centavos enteros sin float.
+export function parsearMontoACentavos(texto: string): number | null {
+  const limpio = texto.trim().replace(/\s+/g, '')
+  if (!limpio) return null
+
+  const normalizado = limpio.includes(',') ? limpio.replace(/\./g, '').replace(',', '.') : limpio
+
+  if (!/^\d+(\.\d{1,2})?$/.test(normalizado)) return null
+  const [enteroStr, decStr = ''] = normalizado.split('.')
+  const centavos = Number.parseInt(enteroStr, 10) * 100 + Number.parseInt(decStr.padEnd(2, '0'), 10)
+  return Number.isSafeInteger(centavos) ? centavos : null
+}

@@ -21,7 +21,7 @@ import type {
   Operacion,
   PlanReparto,
   PropuestaReparto,
-  Reglas,
+  ReglasEntrada,
   Solicitud,
   SolicitudNueva,
 } from './tipos'
@@ -43,9 +43,11 @@ export interface ClienteApi {
   obtenerSalud(): Promise<{ estado: string }>
   obtenerCuenta(): Promise<Cuenta>
   listarAgentes(): Promise<Agente[]>
-  crearAgente(entrada: { nombre: string; cupo: Dinero; reglas: Reglas }): Promise<Agente>
-  actualizarReglas(agenteId: string, reglas: Reglas): Promise<Agente>
+  crearAgente(entrada: { nombre: string; cupo: Dinero; reglas: ReglasEntrada }): Promise<Agente>
+  actualizarReglas(agenteId: string, reglas: ReglasEntrada): Promise<Agente>
   asignarCupo(agenteId: string, monto: Dinero): Promise<Agente>
+  congelarAgente(agenteId: string): Promise<{ agente_id: string; congelado: boolean }>
+  descongelarAgente(agenteId: string): Promise<{ agente_id: string; congelado: boolean }>
   solicitarCompra(agenteId: string, solicitud: SolicitudNueva): Promise<Solicitud>
   listarOperaciones(estado?: EstadoOperacion): Promise<Operacion[]>
   aprobarOperacion(operacionId: string, codigo: string): Promise<Movimiento>
@@ -114,6 +116,8 @@ export function crearClienteApi(opciones: OpcionesCliente = {}): ClienteApi {
           moneda: monto.moneda,
         },
       }),
+      congelarAgente: async (agenteId) => ({ agente_id: agenteId, congelado: true }),
+      descongelarAgente: async (agenteId) => ({ agente_id: agenteId, congelado: false }),
       solicitarCompra: async (agenteId, solicitud) => ({
         ...solicitudEjemplo,
         agente_id: agenteId,
@@ -157,6 +161,10 @@ export function crearClienteApi(opciones: OpcionesCliente = {}): ClienteApi {
         method: 'POST',
         body: JSON.stringify({ monto }),
       }),
+    congelarAgente: (agenteId) =>
+      pedir(`/agentes/${encodeURIComponent(agenteId)}/congelar`, { method: 'POST' }),
+    descongelarAgente: (agenteId) =>
+      pedir(`/agentes/${encodeURIComponent(agenteId)}/descongelar`, { method: 'POST' }),
     solicitarCompra: (agenteId, solicitud) =>
       pedir(`/agentes/${encodeURIComponent(agenteId)}/solicitudes`, {
         method: 'POST',
