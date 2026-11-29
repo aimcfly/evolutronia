@@ -16,6 +16,7 @@ from evolutronia.adapters.outbound.belo.simulado import (
     SimulatedBeloGateway,
 )
 from evolutronia.adapters.outbound.finanzas_memoria import InMemoryFinanzasRepository
+from evolutronia.adapters.outbound.puntuador.jev import RevisorJev, revisor_desde_entorno
 from evolutronia.application.agentes import AgentError, AgentService
 from evolutronia.application.finanzas import FinanzasError, FinanzasService
 from evolutronia.application.ports import BeloGateway, RepositorioAgentes
@@ -84,7 +85,16 @@ def crear_app(
         repositorio_agentes,
     )
 
-    app.state.finanzas = FinanzasService(belo, InMemoryFinanzasRepository())
+    # Jev es opcional: sin clave o con JEV_MODO apagado, todo sigue por reglas.
+    revisor = revisor_desde_entorno()
+    jev = revisor if isinstance(revisor, RevisorJev) else None
+    app.state.revisor = revisor
+    app.state.finanzas = FinanzasService(
+        belo,
+        InMemoryFinanzasRepository(),
+        clasificador=jev.clasificar_ingreso if jev else None,
+        vigia=jev.senales_cobro if jev else None,
+    )
 
     app.add_exception_handler(AgentError, agent_error)
     app.add_exception_handler(FinanzasError, finanzas_error)

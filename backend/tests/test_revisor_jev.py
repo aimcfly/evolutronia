@@ -166,3 +166,63 @@ def test_instrucciones_detectadas_por_jev_bajan_el_producto() -> None:
     [c] = revisor(solicitud(), top(producto()))
 
     assert "MODELO_TEXTO_INSTRUCCIONES" in codigos(c)
+
+
+# --- Consulta 2: clasificar un ingreso (dos órdenes) ---
+
+from evolutronia.adapters.outbound.puntuador.jev import limpiar_concepto  # noqa: E402
+from evolutronia.domain.ingresos import TipoIngreso  # noqa: E402
+
+
+class JevIngreso:
+    def __init__(self, tipo: str = "reembolso", error: Exception | None = None):
+        self.tipo, self.error, self.cuerpos = tipo, error, []
+
+    def __call__(self, cuerpo: bytes, timeout: float) -> dict:
+        datos = json.loads(cuerpo)
+        self.cuerpos.append(datos)
+        if self.error:
+            raise self.error
+        q = next(iter(datos["questions"]))
+        if q.startswith("tipo"):
+            opciones = list(datos["questions"][q]["criteria"])
+            probs = {o: (0.9 if o == self.tipo else 0.1 / (len(opciones) - 1)) for o in opciones}
+            return {"model": MODELO, "answers": {q: {"type": "choice", "probabilities": probs}}}
+        return {
+            "model": MODELO,
+            "answers": {
+                "es_suscripcion": {"type": "noul", "noul": 0.95},
+                "cobro_no_reconocible": {"type": "noul", "noul": 0.1},
+            },
+        }
+
+
+def test_clasifica_un_ingreso_con_dos_ordenes() -> None:
+    jev = JevIngreso("reembolso")
+
+    tipo = RevisorJev(enviar=jev).clasificar_ingreso("Reembolso de Amazon por devolución")
+
+    assert tipo == TipoIngreso.REEMBOLSO
+    assert len(jev.cuerpos) == 2
+    a, b = (list(c["questions"].values())[0]["criteria"] for c in jev.cuerpos)
+    assert list(a) == list(reversed(list(b)))
+
+
+def test_si_falla_el_ingreso_queda_sin_clasificar() -> None:
+    tipo = RevisorJev(enviar=JevIngreso(error=OSError())).clasificar_ingreso("Pago")
+
+    assert tipo == TipoIngreso.SIN_CLASIFICAR
+
+
+def test_el_concepto_viaja_limpio() -> None:
+    texto = limpiar_concepto("Préstamo de juan@correo.com, tel +57 300 123 4567, cta 123456789")
+
+    assert "@" not in texto and "300" not in texto and "123456789" not in texto
+    assert texto.startswith("Préstamo")
+
+
+def test_senales_de_un_cobro() -> None:
+    suscripcion, sospechoso = RevisorJev(enviar=JevIngreso()).senales_cobro("NETFLIX.COM")
+
+    assert suscripcion == 0.95
+    assert sospechoso == 0.1
