@@ -8,6 +8,7 @@ import { Agente } from './pantallas/Agente'
 import { Bandeja } from './pantallas/Bandeja'
 import { Compra } from './pantallas/Compra'
 import { Inicio } from './pantallas/Inicio'
+import { Venta } from './pantallas/Venta'
 import './App.css'
 
 interface DefinicionRuta {
@@ -100,6 +101,19 @@ const RUTAS: DefinicionRuta[] = [
       'Filtros para revisar compras del agente o repartos de ingresos.',
     ],
   },
+  {
+    ruta: '/venta',
+    titulo: 'Skill de ventas',
+    etiquetaDock: 'Venta',
+    icono: 'venta',
+    descripcion: 'Cobra ventas entre fronteras con belopay y envía la ganancia a tus alcancías.',
+    rama: 'feat/ui-venta',
+    puntos: [
+      'Página de venta con descuento por pagar con Belo e invitación a belopay.',
+      'Validación de webhook firmado y orden de despacho al proveedor.',
+      'Envío automático de la ganancia neta al reparto de ingresos.',
+    ],
+  },
 ]
 
 function normalizarRuta(pathname: string): string {
@@ -182,6 +196,12 @@ export default function App() {
           <Bandeja api={apiReal} onNavegar={irA} onCambioPendientes={setPendientes} />
         ) : rutaActual === '/compra' ? (
           <Compra api={apiReal} onNavegar={irA} />
+        ) : rutaActual === '/venta' ? (
+          <Venta
+            api={apiReal}
+            onNavegar={irA}
+            onNuevoPendiente={() => setPendientes((n) => n + 1)}
+          />
         ) : vistaActiva ? (
           <>
             <header className="encabezado-vista">
