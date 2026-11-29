@@ -42,6 +42,7 @@ from evolutronia.application.integracion import (
     FinanzasComoRepositorio,
 )
 from evolutronia.application.ports import BeloGateway, RepositorioAgentes
+from evolutronia.application.repartos_aprobacion import RepartosConAprobacion
 from evolutronia.domain.models import Dinero
 
 
@@ -165,8 +166,15 @@ def crear_app(
     app.state.purchase_service = CompraConAprobacion(
         servicio_compras, servicio_aprobaciones, repositorio_agentes
     )
-    app.state.approval_service = AprobacionConFinanzas(
+    compras_aprobadas = AprobacionConFinanzas(
         servicio_aprobaciones, app.state.finanzas, app.state.purchase_service
+    )
+
+    app.state.approval_service = RepartosConAprobacion(
+        compras_aprobadas,
+        app.state.finanzas,
+        movimientos,
+        demo_mode=demo.modo_demo(),
     )
 
     app.add_exception_handler(AgentError, agent_error)

@@ -11,6 +11,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
+from hmac import compare_digest
+from secrets import randbelow
 from threading import RLock
 from uuid import uuid4
 
@@ -21,6 +23,7 @@ from evolutronia.domain.mapa import Actor, Entrada, Gasto, Mapa, mapa_de_la_plat
 from evolutronia.domain.models import (
     Dinero,
     EstadoOperacion,
+    Movimiento,
     Operacion,
     PlanReparto,
     PropuestaReparto,
@@ -72,6 +75,11 @@ class _Reparto:
     operacion: Operacion
     clasificacion: Clasificacion
     ejecutado: bool = False
+    iniciado: bool = False
+    codigo: str | None = None
+    intentos: int = 0
+    aportes_registrados: set[str] = field(default_factory=set)
+    movimiento: Movimiento | None = None
 
 
 @dataclass
@@ -152,7 +160,12 @@ class FinanzasService:
         return self.estado()
 
     def registrar_ingreso(
-        self, monto: Dinero, concepto: str, tipo: TipoIngreso | None = None
+        self,
+        monto: Dinero,
+        concepto: str,
+        tipo: TipoIngreso | None = None,
+        *,
+        publicar: bool = False,
     ) -> tuple[PropuestaReparto, Operacion]:
         """Si la persona no dice el tipo, lo sugiere el modelo; si no hay certeza, plan completo."""
         if monto.centavos <= 0:
@@ -178,35 +191,253 @@ class FinanzasService:
                 vence_en=datetime.now(UTC) + VIGENCIA_APROBACION,
                 clave_idempotencia=uuid4().hex,
             )
-            self._repartos[operacion.id] = _Reparto(propuesta, operacion, clasificacion)
+            self._repartos[operacion.id] = _Reparto(
+                propuesta,
+                operacion,
+                clasificacion,
+                codigo=f"{randbelow(1000000):06d}" if publicar else None,
+            )
             self._mes.ingresos.append(Entrada(concepto.strip() or "Ingreso", monto))
             return propuesta, operacion
 
     def ejecutar_reparto(self, operacion_id: str) -> Operacion:
-        """Mueve cada aporte a su alcancía. Repetirlo no mueve nada dos veces."""
+        """Ejecuta un reparto y permite recuperar transferencias parciales."""
         with self._lock:
-            reparto = self._repartos.get(operacion_id)
-            if reparto is None:
-                raise FinanzasError("OPERACION_NO_ENCONTRADA", "La operación no existe.", 404)
+            reparto = self._obtener_reparto(operacion_id)
+
             if reparto.ejecutado:
                 return reparto.operacion
-            if reparto.operacion.vence_en <= datetime.now(UTC):
-                reparto.operacion = replace(reparto.operacion, estado=EstadoOperacion.VENCIDA)
-                raise FinanzasError(
-                    "OPERACION_VENCIDA", "La propuesta venció; registra el ingreso de nuevo.", 410
+
+            self._actualizar_vencimiento(reparto)
+            self._exigir_pendiente(reparto)
+
+            if not reparto.iniciado:
+                if any(r.iniciado and not r.ejecutado for r in self._repartos.values()):
+                    raise FinanzasError(
+                        "REPARTO_EN_PROCESO",
+                        "Hay otro reparto pendiente de completar.",
+                        409,
+                    )
+
+                plan, _ = plan_segun_tipo(
+                    self._repo.plan(),
+                    reparto.clasificacion.tipo,
                 )
+
+                propuesta_actual = repartir(
+                    reparto.propuesta.ingreso,
+                    plan,
+                    ya_cubierto=self._mes.asignado,
+                )
+
+                if propuesta_actual != reparto.propuesta:
+                    raise FinanzasError(
+                        "REPARTO_DESACTUALIZADO",
+                        "La situación cambió. Revisa el reparto.",
+                        409,
+                    )
+
+                saldo = self._belo.saldo_principal()
+                monto = reparto.operacion.monto
+
+                if saldo.moneda != monto.moneda or saldo.centavos < monto.centavos:
+                    raise FinanzasError(
+                        "SALDO_INSUFICIENTE",
+                        "El saldo disponible no alcanza para el reparto.",
+                        409,
+                    )
+
+                reparto.iniciado = True
+
             clave = reparto.operacion.clave_idempotencia
+
             for aporte in reparto.propuesta.aportes:
-                if aporte.asignado.centavos > 0:
-                    # La conversión a `moneda_destino` la haría Belo (simulado: misma moneda).
+                if aporte.asignado.centavos <= 0 or aporte.alcancia in reparto.aportes_registrados:
+                    continue
+
+                try:
                     self._belo.mover_a_alcancia(
-                        aporte.alcancia, aporte.asignado, f"{clave}:{aporte.alcancia}"
+                        aporte.alcancia,
+                        aporte.asignado,
+                        f"{clave}:{aporte.alcancia}",
                     )
-                    self._mes.asignado[aporte.alcancia] = (
-                        self._mes.asignado.get(aporte.alcancia, 0) + aporte.asignado.centavos
-                    )
+                except ValueError as error:
+                    raise FinanzasError(
+                        "TRANSFERENCIA_RECHAZADA",
+                        "No se pudo completar el reparto.",
+                        409,
+                    ) from error
+
+                self._mes.asignado[aporte.alcancia] = (
+                    self._mes.asignado.get(aporte.alcancia, 0) + aporte.asignado.centavos
+                )
+
+                reparto.aportes_registrados.add(aporte.alcancia)
+
             reparto.ejecutado = True
-            reparto.operacion = replace(reparto.operacion, estado=EstadoOperacion.EJECUTADA)
+            reparto.operacion = replace(
+                reparto.operacion,
+                estado=EstadoOperacion.EJECUTADA,
+            )
+
+            return reparto.operacion
+
+    def _obtener_reparto(self, operacion_id: str) -> _Reparto:
+        reparto = self._repartos.get(operacion_id)
+
+        if reparto is None:
+            raise FinanzasError(
+                "OPERACION_NO_ENCONTRADA",
+                "La operación no existe.",
+                404,
+            )
+
+        return reparto
+
+    @staticmethod
+    def _actualizar_vencimiento(reparto: _Reparto) -> None:
+        if (
+            not reparto.iniciado
+            and reparto.operacion.estado == EstadoOperacion.PENDIENTE
+            and reparto.operacion.vence_en <= datetime.now(UTC)
+        ):
+            reparto.operacion = replace(
+                reparto.operacion,
+                estado=EstadoOperacion.VENCIDA,
+            )
+
+    @staticmethod
+    def _exigir_pendiente(reparto: _Reparto) -> None:
+        if reparto.operacion.estado == EstadoOperacion.VENCIDA:
+            raise FinanzasError(
+                "OPERACION_VENCIDA",
+                "La propuesta venció.",
+                410,
+            )
+
+        if reparto.operacion.estado != EstadoOperacion.PENDIENTE:
+            raise FinanzasError(
+                "OPERACION_NO_PENDIENTE",
+                "La operación ya fue procesada.",
+                409,
+            )
+
+    def es_reparto_publico(self, operacion_id: str) -> bool:
+        with self._lock:
+            reparto = self._repartos.get(operacion_id)
+            return reparto is not None and reparto.codigo is not None
+
+    def operaciones_reparto(
+        self,
+        estado: EstadoOperacion | None = None,
+    ) -> list[Operacion]:
+        with self._lock:
+            operaciones = []
+
+            for reparto in self._repartos.values():
+                if reparto.codigo is None:
+                    continue
+
+                self._actualizar_vencimiento(reparto)
+
+                if estado is None or reparto.operacion.estado == estado:
+                    operaciones.append(reparto.operacion)
+
+            return operaciones
+
+    def reparto_publico(self, operacion_id: str, demo_mode: bool) -> dict:
+        with self._lock:
+            reparto = self._obtener_reparto(operacion_id)
+            self._actualizar_vencimiento(reparto)
+            operacion = reparto.operacion
+
+            visible = (
+                demo_mode
+                and operacion.estado == EstadoOperacion.PENDIENTE
+                and (reparto.iniciado or reparto.intentos < 5)
+            )
+
+            return {
+                "id": operacion.id,
+                "tipo": operacion.tipo,
+                "monto": operacion.monto,
+                "estado": operacion.estado,
+                "vence_en": operacion.vence_en,
+                "agente_id": None,
+                "solicitud_id": None,
+                "resumen": "Repartir ingreso entre alcancías",
+                "codigo_demo": reparto.codigo if visible else None,
+            }
+
+    def aprobar_reparto(self, operacion_id: str, codigo: str) -> Movimiento:
+        with self._lock:
+            reparto = self._obtener_reparto(operacion_id)
+            self._actualizar_vencimiento(reparto)
+
+            if not reparto.ejecutado:
+                self._exigir_pendiente(reparto)
+
+            if not reparto.iniciado and reparto.intentos >= 5:
+                raise FinanzasError(
+                    "INTENTOS_AGOTADOS",
+                    "Se agotaron los intentos de aprobación.",
+                    403,
+                )
+
+            valido = (
+                reparto.codigo is not None
+                and len(codigo) == 6
+                and codigo.isascii()
+                and codigo.isdigit()
+                and compare_digest(reparto.codigo, codigo)
+            )
+
+            if not valido:
+                reparto.intentos += 1
+                raise FinanzasError(
+                    "CODIGO_INVALIDO",
+                    "El código no es correcto.",
+                    403,
+                )
+
+            if reparto.movimiento is not None:
+                return reparto.movimiento
+
+            operacion = self.ejecutar_reparto(operacion_id)
+
+            reparto.movimiento = Movimiento(
+                id=f"movement:{operacion.id}",
+                operacion_id=operacion.id,
+                tipo=TipoOperacion.REPARTO,
+                monto=operacion.monto,
+                fecha=datetime.now(UTC),
+                explicacion="Reparto aprobado y transferido a las alcancías.",
+            )
+
+            return reparto.movimiento
+
+    def rechazar_reparto(self, operacion_id: str) -> Operacion:
+        with self._lock:
+            reparto = self._obtener_reparto(operacion_id)
+            self._actualizar_vencimiento(reparto)
+
+            if reparto.iniciado:
+                raise FinanzasError(
+                    "OPERACION_EN_PROCESO",
+                    "El reparto ya comenzó y debe completarse.",
+                    409,
+                )
+
+            if reparto.operacion.estado == EstadoOperacion.RECHAZADA:
+                return reparto.operacion
+
+            self._exigir_pendiente(reparto)
+
+            reparto.operacion = replace(
+                reparto.operacion,
+                estado=EstadoOperacion.RECHAZADA,
+            )
+
             return reparto.operacion
 
     def registrar_gasto(
