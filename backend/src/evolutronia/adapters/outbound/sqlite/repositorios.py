@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -31,6 +32,13 @@ from evolutronia.domain.models import (
 SessionFactory = Callable[[], Session]
 
 
+def _as_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+
+    return value.astimezone(UTC)
+
+
 class SQLiteRepositorioAgentes:
     def __init__(self, session_factory: SessionFactory) -> None:
         self._session_factory = session_factory
@@ -40,30 +48,37 @@ class SQLiteRepositorioAgentes:
             row = session.get(CuentaAgenteORM, agente_id)
             if row is None:
                 return None
-            tope_auto = (
-                Dinero(row.tope_automatico_centavos, row.tope_automatico_moneda or row.cupo_moneda)
-                if row.tope_automatico_centavos is not None
-                else None
-            )
-            reglas = Reglas(
-                tope_por_compra=Dinero(row.tope_compra_centavos, row.tope_compra_moneda),
-                categorias_permitidas=CuentaAgenteORM.decode_frozenset(
-                    row.categorias_permitidas_json
-                ),
-                marcas_vetadas=CuentaAgenteORM.decode_frozenset(row.marcas_vetadas_json),
-                comercios_vinculados=CuentaAgenteORM.decode_frozenset(
-                    row.comercios_vinculados_json
-                ),
-                umbral_coincidencia=row.umbral_coincidencia,
-                automatico=row.automatico,
-                tope_automatico=tope_auto,
-            )
-            return CuentaAgente(
-                id=row.id,
-                nombre=row.nombre,
-                cupo_disponible=Dinero(row.cupo_centavos, row.cupo_moneda),
-                reglas=reglas,
-            )
+            return self._to_domain(row)
+
+    def listar(self) -> list[CuentaAgente]:
+        with self._session_factory() as session:
+            rows = session.scalars(select(CuentaAgenteORM).order_by(CuentaAgenteORM.id)).all()
+
+            return [self._to_domain(row) for row in rows]
+
+    @staticmethod
+    def _to_domain(row: CuentaAgenteORM) -> CuentaAgente:
+        tope_auto = (
+            Dinero(row.tope_automatico_centavos, row.tope_automatico_moneda or row.cupo_moneda)
+            if row.tope_automatico_centavos is not None
+            else None
+        )
+        reglas = Reglas(
+            tope_por_compra=Dinero(row.tope_compra_centavos, row.tope_compra_moneda),
+            categorias_permitidas=CuentaAgenteORM.decode_frozenset(row.categorias_permitidas_json),
+            marcas_vetadas=CuentaAgenteORM.decode_frozenset(row.marcas_vetadas_json),
+            comercios_vinculados=CuentaAgenteORM.decode_frozenset(row.comercios_vinculados_json),
+            umbral_coincidencia=row.umbral_coincidencia,
+            automatico=row.automatico,
+            congelado=row.congelado,
+            tope_automatico=tope_auto,
+        )
+        return CuentaAgente(
+            id=row.id,
+            nombre=row.nombre,
+            cupo_disponible=Dinero(row.cupo_centavos, row.cupo_moneda),
+            reglas=reglas,
+        )
 
     def guardar(self, agente: CuentaAgente) -> None:
         with self._session_factory() as session:
@@ -85,6 +100,7 @@ class SQLiteRepositorioAgentes:
             )
             row.umbral_coincidencia = agente.reglas.umbral_coincidencia
             row.automatico = agente.reglas.automatico
+            row.congelado = agente.reglas.congelado
             if agente.reglas.tope_automatico is not None:
                 row.tope_automatico_centavos = agente.reglas.tope_automatico.centavos
                 row.tope_automatico_moneda = agente.reglas.tope_automatico.moneda
@@ -105,7 +121,7 @@ class SQLiteRepositorioOperaciones:
             tipo=TipoOperacion(row.tipo),
             monto=Dinero(row.monto_centavos, row.monto_moneda),
             estado=EstadoOperacion(row.estado),
-            vence_en=row.vence_en,
+            vence_en=_as_utc(row.vence_en),
             clave_idempotencia=row.clave_idempotencia,
             agente_id=row.agente_id,
             solicitud_id=row.solicitud_id,
@@ -126,7 +142,7 @@ class SQLiteRepositorioOperaciones:
             row.monto_centavos = operacion.monto.centavos
             row.monto_moneda = operacion.monto.moneda
             row.estado = operacion.estado.value
-            row.vence_en = operacion.vence_en
+            row.vence_en = _as_utc(operacion.vence_en).replace(tzinfo=None)
             row.clave_idempotencia = operacion.clave_idempotencia
             row.agente_id = operacion.agente_id
             row.solicitud_id = operacion.solicitud_id
@@ -152,7 +168,7 @@ class SQLiteRepositorioMovimientos:
             operacion_id=row.operacion_id,
             tipo=TipoOperacion(row.tipo),
             monto=Dinero(row.monto_centavos, row.monto_moneda),
-            fecha=row.fecha,
+            fecha=_as_utc(row.fecha),
             explicacion=row.explicacion,
             agente_id=row.agente_id,
         )
@@ -167,7 +183,7 @@ class SQLiteRepositorioMovimientos:
                 tipo=movimiento.tipo.value,
                 monto_centavos=movimiento.monto.centavos,
                 monto_moneda=movimiento.monto.moneda,
-                fecha=movimiento.fecha,
+                fecha=_as_utc(movimiento.fecha).replace(tzinfo=None),
                 explicacion=movimiento.explicacion,
                 agente_id=movimiento.agente_id,
             )
@@ -208,6 +224,7 @@ class SQLiteRepositorioFinanzas:
                     alcancia=item["alcancia"],
                     tipo=TipoAporte(item["tipo"]),
                     valor=int(item["valor"]),
+                    moneda=item.get("moneda"),
                 )
                 for item in raw_rules
             )
@@ -220,6 +237,7 @@ class SQLiteRepositorioFinanzas:
                     "alcancia": r.alcancia,
                     "tipo": r.tipo.value,
                     "valor": r.valor,
+                    "moneda": r.moneda,
                 }
                 for r in plan.reglas
             ]
