@@ -1,0 +1,379 @@
+.finanzas {
+  display: grid;
+  gap: 24px;
+}
+
+.finanzas-encabezado p {
+  margin-top: 6px;
+  color: var(--texto-secundario);
+}
+
+.finanzas-alerta {
+  border-color: rgba(255, 197, 71, 0.45);
+  background: rgba(255, 197, 71, 0.1);
+}
+
+.lista-alertas {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--texto-cuerpo);
+}
+
+.finanzas-metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.metrica-card {
+  display: grid;
+  gap: 6px;
+}
+
+.metrica-valor {
+  font-size: 1.5rem;
+  color: var(--texto);
+}
+
+.metrica-destacada {
+  color: var(--belo-menta);
+}
+
+.finanzas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.bloque-ingreso,
+.bloque-alcancias,
+.bloque-plan {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.dona-contenedor {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: center;
+  gap: 36px;
+}
+
+.dona-grafico {
+  position: relative;
+  width: 280px;
+  height: 280px;
+}
+
+.dona-grafico svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dona-pista {
+  fill: none;
+  stroke: var(--superficie-activa);
+  stroke-width: 20;
+}
+
+.dona-segmento {
+  cursor: pointer;
+  transition:
+    stroke-width 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.dona-centro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  pointer-events: none;
+  padding: 36px;
+}
+
+.dona-centro-etiqueta {
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.dona-centro-monto {
+  font-size: 1.45rem;
+  color: var(--texto);
+}
+
+.dona-centro-pct {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--belo-menta);
+  font-variant-numeric: tabular-nums;
+}
+
+.dona-leyenda {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.dona-leyenda-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  font-size: 14px;
+  cursor: default;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.dona-leyenda-item:hover,
+.dona-activa {
+  border-color: var(--borde-fuerte);
+  background: #1c1c1f;
+}
+
+.dona-leyenda-izq {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--texto-secundario);
+  font-weight: 500;
+}
+
+.dona-leyenda-izq i {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radio-pill);
+  flex-shrink: 0;
+}
+
+.dona-leyenda-der {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.dona-leyenda-der .monto {
+  font-size: 1.15rem;
+  color: var(--texto);
+}
+
+.dona-pct {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+
+.bloque-titulo {
+  display: grid;
+  gap: 4px;
+}
+
+.ingreso-ejemplos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ingreso-form {
+  display: grid;
+  gap: 14px;
+}
+
+.ingreso-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.finanzas input[type='text'],
+.finanzas select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radio-control);
+  border: 1px solid var(--borde-fuerte);
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+.finanzas input[type='text']:focus,
+.finanzas select:focus {
+  outline: none;
+  border-color: var(--belo-menta);
+}
+
+.propuesta-box {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--fondo);
+  border: 1px solid var(--borde-fuerte);
+}
+
+.propuesta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.propuesta-explicacion {
+  font-size: 14px;
+  color: var(--texto);
+}
+
+.propuesta-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.propuesta-lista li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--borde);
+}
+
+.propuesta-lista li:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.propuesta-lista strong {
+  display: block;
+  font-size: 14px;
+  color: var(--texto);
+}
+
+.propuesta-lista span {
+  font-size: 12.5px;
+  color: var(--texto-secundario);
+}
+
+.propuesta-lista .monto {
+  color: var(--texto);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.propuesta-libre .monto {
+  color: var(--belo-menta);
+}
+
+.plan-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plan-lista {
+  display: grid;
+  gap: 10px;
+}
+
+.plan-fila {
+  display: grid;
+  grid-template-columns: 28px minmax(100px, 1.1fr) minmax(115px, 0.95fr) minmax(72px, 0.65fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-orden {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radio-pill);
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  color: var(--texto-secundario);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-fila-acciones {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-icono {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+}
+
+.plan-pie {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 1080px) {
+  .finanzas-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .dona-contenedor {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 20px;
+  }
+
+  .dona-grafico {
+    width: 230px;
+    height: 230px;
+  }
+
+  .plan-fila {
+    grid-template-columns: 28px 1fr 1fr;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+  }
+
+  .plan-valor {
+    grid-column: 2 / -1;
+  }
+
+  .plan-fila-acciones {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
