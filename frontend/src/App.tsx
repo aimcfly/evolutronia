@@ -3,6 +3,8 @@ import { crearClienteApi } from './api/cliente'
 import { finanzasEjemplo, operacionesEjemplo } from './api/mocks'
 import type { Finanzas } from './api/tipos'
 import { Icono, MarcaBelo, type NombreIcono } from './componentes/Iconos'
+import { Portada } from './componentes/Portada'
+import { debeMostrarPortada } from './lib/portada'
 import { formatearDinero } from './lib/dinero'
 import { Agente } from './pantallas/Agente'
 import { Bandeja } from './pantallas/Bandeja'
@@ -139,6 +141,7 @@ export default function App() {
   const [pendientes, setPendientes] = useState<number>(operacionesEjemplo.length)
   const [conexion, setConexion] = useState<Conexion>(EXIGE_BACKEND ? 'probando' : 'lista')
   const [intento, setIntento] = useState(0)
+  const [portada, setPortada] = useState<boolean>(debeMostrarPortada)
 
   const apiReal = useMemo(() => crearClienteApi({ modo: 'real' }), [])
 
@@ -194,6 +197,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {portada ? <Portada onEntrar={() => setPortada(false)} /> : null}
       <header className="barra-superior">
         <div className="barra-superior-interior">
           <a href="/" className="marca" onClick={(e) => navegar('/', e)}>
