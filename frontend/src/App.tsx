@@ -7,6 +7,7 @@ import { formatearDinero } from './lib/dinero'
 import { Agente } from './pantallas/Agente'
 import { Bandeja } from './pantallas/Bandeja'
 import { Compra } from './pantallas/Compra'
+import { Historial } from './pantallas/Historial'
 import { Inicio } from './pantallas/Inicio'
 import './App.css'
 
@@ -182,6 +183,8 @@ export default function App() {
           <Bandeja api={apiReal} onNavegar={irA} onCambioPendientes={setPendientes} />
         ) : rutaActual === '/compra' ? (
           <Compra api={apiReal} onNavegar={irA} />
+        ) : rutaActual === '/historial' ? (
+          <Historial api={apiReal} onNavegar={irA} />
         ) : vistaActiva ? (
           <>
             <header className="encabezado-vista">

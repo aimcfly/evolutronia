@@ -100,9 +100,9 @@ export function Inicio({ api, onNavegar }: PropsInicio) {
 
       <div className="inicio-mapa">
         {estado.usaBackendReal ? (
-          <ConstelacionConectada />
+          <ConstelacionConectada conTitulo={false} />
         ) : (
-          <Constelacion datos={MAPA_DEMO_COMPLETO} />
+          <Constelacion datos={MAPA_DEMO_COMPLETO} conTitulo={false} />
         )}
       </div>
 
