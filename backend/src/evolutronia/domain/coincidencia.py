@@ -121,7 +121,13 @@ def finalistas(candidatos: Iterable[Candidato]) -> tuple[Candidato, ...]:
     ordenados = sorted(
         candidatos, key=lambda c: (sospechoso(c), -c.coincidencia, c.producto.precio.centavos)
     )
-    return tuple(ordenados[:CANTIDAD_FINALISTAS])
+    top = ordenados[:CANTIDAD_FINALISTAS]
+    # El primer sospechoso que quedó fuera se muestra al final, marcado: la persona ve
+    # que el agente lo detectó. Nunca puede quedar primero mientras haya uno limpio.
+    fuera = [c for c in ordenados[CANTIDAD_FINALISTAS:] if sospechoso(c)]
+    if fuera and not any(sospechoso(c) for c in top):
+        top.append(fuera[0])
+    return tuple(top)
 
 
 def _norm(texto: str) -> str:
