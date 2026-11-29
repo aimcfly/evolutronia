@@ -1,3 +1,4 @@
+from dataclasses import replace
 from typing import Annotated
 
 from fastapi import APIRouter, Header, Request
@@ -102,9 +103,11 @@ def update_rules(
     agenteId: str,
     body: RulesInput,
 ) -> CuentaAgente:
+    # Cambiar reglas no descongela al agente: eso solo se hace con /descongelar.
+    actual = service(request).get(agenteId)
     return service(request).update_rules(
         agenteId,
-        body.to_domain(),
+        replace(body.to_domain(), congelado=actual.reglas.congelado),
     )
 
 
