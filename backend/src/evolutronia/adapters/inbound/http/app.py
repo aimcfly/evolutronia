@@ -21,6 +21,10 @@ from evolutronia.adapters.inbound.http import (
     finanzas,
     salud,
 )
+from evolutronia.adapters.inbound.http.persistencia import (
+    PersistenceMiddleware,
+    PersistentState,
+)
 from evolutronia.adapters.outbound.agentes_memoria import (
     InMemoryAgentRepository,
 )
@@ -93,9 +97,18 @@ def crear_app(
     *,
     belo: BeloGateway | None = None,
     repositorio_agentes: RepositorioAgentes | None = None,
+    database_url: str | None = None,
 ) -> FastAPI:
     # En la versión pública (modo demo) no se publica la documentación interactiva.
     publica = demo.modo_demo()
+
+    if database_url is not None:
+        if not publica:
+            raise ValueError("Persistent state is only supported in demo mode")
+
+        if belo is not None or repositorio_agentes is not None:
+            raise ValueError("Persistent mode requires default simulated services")
+
     app = FastAPI(
         title="Evolutronia",
         version="0.1.0",
@@ -199,11 +212,28 @@ def crear_app(
 
     # Modo demostración: arranca con el mes de ejemplo ya cargado.
     if demo.modo_demo():
-        app.state.demo = sembrar_mes(belo, app.state.agent_service, app.state.finanzas)
-        sembrar_compra_pendiente(app.state.purchase_service, app.state.demo.agente_id)
+        persistence = PersistentState(app, database_url) if database_url is not None else None
+
+        recovered = persistence.restore_existing() if persistence is not None else False
+
+        if not recovered:
+            app.state.demo = sembrar_mes(belo, app.state.agent_service, app.state.finanzas)
+            sembrar_compra_pendiente(app.state.purchase_service, app.state.demo.agente_id)
+
+            if persistence is not None:
+                persistence.initialize()
+
         demo.proteger(app)
+
+        if persistence is not None:
+            app.add_middleware(
+                PersistenceMiddleware,
+                coordinator=persistence,
+            )
 
     return app
 
 
-app = crear_app()
+app = crear_app(
+    database_url=(os.environ.get("EVOLUTRONIA_DATABASE_URL") or None) if demo.modo_demo() else None,
+)
