@@ -69,7 +69,7 @@ No hace falta ninguna clave. Jev es opcional: `TYPESAFE_API_KEY` y `JEV_MODO=act
 
 - **Backend:** Python 3.12 + FastAPI, arquitectura hexagonal. El dominio (`backend/src/evolutronia/domain/`) es código puro: motor de decisiones, reparto, ventas, cobros, mapa y resumen.
 - **Frontend:** React + TypeScript (Vite), con la identidad visual de Belo. El mapa de la plata está dibujado en SVG, sin librerías de gráficos.
-- **Calidad:** más de 240 pruebas automáticas en el backend y 17 en el frontend; en cada PR, lint, formato, semgrep, escaneo de secretos y auditoría de dependencias; `main` protegida.
+- **Calidad:** más de 300 pruebas automáticas en el backend y 22 en el frontend; en cada PR, lint, formato, semgrep, escaneo de secretos y auditoría de dependencias; `main` protegida.
 - **Plata en centavos enteros,** nunca decimales. Idempotencia en pagos y repartos; un pago o reparto no se ejecuta dos veces ni después de vencido.
 
 ```mermaid
@@ -129,4 +129,4 @@ Reutilizamos, y lo declaramos:
 
 ## Equipo
 
-James · Chiara · Jose · Fernanda, desde Colombia, Argentina y México.
+James Ossa · Chiara · Jose.
