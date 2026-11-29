@@ -12,6 +12,7 @@ import time
 
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 router = APIRouter(prefix="/api/demo", tags=["demo"])
 
@@ -27,7 +28,11 @@ def reiniciar(request: Request, x_demo_token: str = Header(default="")) -> dict:
         raise HTTPException(status_code=404)
     if not hmac.compare_digest(x_demo_token.strip(), esperado):
         raise HTTPException(status_code=403)
-    # Import aquí para no crear un ciclo con app.py.
+    if not request.app.guardia_demo.iniciar_reinicio_manual():
+        raise HTTPException(
+            status_code=409,
+            detail="La demo está ocupada. Intenta nuevamente.",
+        )
 
     reiniciar_estado(request.app)
     return {"estado": "reiniciada", "agente_id": request.app.state.demo.agente_id}
@@ -38,8 +43,7 @@ def reiniciar_estado(app) -> None:
     from evolutronia.adapters.inbound.http.app import crear_app
 
     nueva = crear_app()
-    app.state._state.clear()  # noqa: SLF001 — reemplaza el estado completo de la app
-    app.state._state.update(nueva.state._state)  # noqa: SLF001
+    app.state = nueva.state
 
 
 # --- Protección de la demo pública (todos los visitantes comparten el estado) ---
@@ -54,13 +58,46 @@ class GuardiaDemo:
         self._lock = threading.Lock()
         self.ultimo_uso = reloj()
         self._escrituras: dict[str, list[float]] = {}
+        self._activas = 0
+        self._reiniciando = False
 
-    def toca_reiniciar(self) -> bool:
+    def iniciar_peticion(self, *, reinicio_manual: bool = False) -> bool | None:
+        """Admit a request and reserve exclusive access for an automatic reset."""
         with self._lock:
+            if self._reiniciando:
+                return None
+
             ahora = self._reloj()
-            inactiva = ahora - self.ultimo_uso > INACTIVIDAD_SEGUNDOS
+            reiniciar = (
+                not reinicio_manual
+                and self._activas == 0
+                and ahora - self.ultimo_uso > INACTIVIDAD_SEGUNDOS
+            )
+
+            self._activas += 1
             self.ultimo_uso = ahora
-            return inactiva
+
+            if reiniciar:
+                self._reiniciando = True
+
+            return reiniciar
+
+    def iniciar_reinicio_manual(self) -> bool:
+        """Reserve exclusive access after validating the reset token."""
+        with self._lock:
+            if self._activas != 1 or self._reiniciando:
+                return False
+
+            self._reiniciando = True
+            return True
+
+    def terminar_peticion(self) -> None:
+        with self._lock:
+            self._activas -= 1
+            self.ultimo_uso = self._reloj()
+
+            if self._activas == 0:
+                self._reiniciando = False
 
     def permitir_escritura(self, visitante: str) -> bool:
         with self._lock:
@@ -76,10 +113,12 @@ class GuardiaDemo:
 
 async def guardia_demo(request: Request, siguiente):
     """Middleware de la demo pública: limpia tras inactividad y limita escrituras."""
+    if request.url.path == "/api/health" and request.method in {"GET", "HEAD"}:
+        return await siguiente(request)
+
     guardia: GuardiaDemo = request.app.guardia_demo
-    if guardia.toca_reiniciar():
-        reiniciar_estado(request.app)
-    if request.method in {"POST", "PUT"} and request.url.path != "/api/demo/reiniciar":
+
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
         visitante = request.client.host if request.client else "desconocido"
         if not guardia.permitir_escritura(visitante):
             return JSONResponse(
@@ -91,7 +130,30 @@ async def guardia_demo(request: Request, siguiente):
                     }
                 },
             )
-    return await siguiente(request)
+    reinicio_manual = request.method == "POST" and request.url.path == "/api/demo/reiniciar"
+
+    reinicio_automatico = guardia.iniciar_peticion(
+        reinicio_manual=reinicio_manual,
+    )
+
+    if reinicio_automatico is None:
+        return JSONResponse(
+            status_code=409,
+            content={
+                "error": {
+                    "codigo": "DEMO_OCUPADA",
+                    "mensaje": "La demo se está reiniciando. Intenta nuevamente.",
+                },
+            },
+        )
+
+    try:
+        if reinicio_automatico:
+            await run_in_threadpool(reiniciar_estado, request.app)
+
+        return await siguiente(request)
+    finally:
+        guardia.terminar_peticion()
 
 
 def proteger(app, guardia: GuardiaDemo | None = None) -> None:
