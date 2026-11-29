@@ -129,4 +129,8 @@ Reutilizamos, y lo declaramos:
 
 ## Equipo
 
-James Ossa · Chiara · Jose.
+| Persona | Rol | GitHub | LinkedIn |
+|---|---|---|---|
+| James Ossa | Líder del proyecto: estrategia, producto y desarrollo del dominio y el motor de decisiones | [@aimcfly](https://github.com/aimcfly) | [jamesoceb](https://www.linkedin.com/in/jamesoceb/) |
+| Chiara Madera | Frontend y experiencia | [@ChiaraMadera](https://github.com/ChiaraMadera) | [chiara-madera](https://www.linkedin.com/in/chiara-madera/) |
+| Jose López | Backend, persistencia y despliegue | [@joxzes](https://github.com/joxzes) | [joselj137](https://www.linkedin.com/in/joselj137/) |
