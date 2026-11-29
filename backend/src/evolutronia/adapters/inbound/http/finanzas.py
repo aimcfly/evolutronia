@@ -83,7 +83,12 @@ def reemplazar_plan(plan: PlanEntrada, request: Request) -> dict:
 def registrar_ingreso(ingreso: IngresoEntrada, request: Request) -> dict:
     s = servicio(request)
     tipo = TipoIngreso(ingreso.tipo) if ingreso.tipo else None
-    propuesta, operacion = s.registrar_ingreso(ingreso.monto.to_domain(), ingreso.concepto, tipo)
+    propuesta, operacion = s.registrar_ingreso(
+        ingreso.monto.to_domain(),
+        ingreso.concepto,
+        tipo,
+        publicar=True,
+    )
     return _propuesta(propuesta, operacion, s.clasificacion(operacion.id))
 
 
