@@ -261,9 +261,9 @@ export function Venta({ api, onNavegar, onNuevoPendiente }: PropsVenta) {
             <div className="aviso-espera">
               <h2>Esperando pago confirmado</h2>
               <p>
-                Prueba tocar <strong>Pagar con Belo</strong> a la izquierda: el agente verificará la
-                firma del pago, pagará el costo al proveedor para despachar el pedido y separará tu
-                ganancia neta.
+                Prueba tocar <strong>Pagar con Belo</strong>: el agente verificará la firma del
+                pago, pagará el costo al proveedor para despachar el pedido y separará tu ganancia
+                neta.
               </p>
               <ul className="beneficios-lista">
                 <li>
@@ -312,7 +312,7 @@ export function Venta({ api, onNavegar, onNuevoPendiente }: PropsVenta) {
               <ul className="beneficios-lista">
                 <li>
                   <IconoCheck />
-                  <span>Firma HMAC-SHA256 del aviso verificada</span>
+                  <span>Aviso de pago firmado (HMAC-SHA256), simulado en esta demo</span>
                 </li>
                 <li>
                   <IconoCheck />

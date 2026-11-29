@@ -163,6 +163,18 @@
   transform: translate(-50%, 0);
 }
 
+/* Con 7 pantallas, el dock no cabe en celulares de 360 px: se achica un poco. */
+@media (max-width: 400px) {
+  .dock-flotante {
+    gap: 2px;
+  }
+
+  .dock-item {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 .dock-item-activo {
   background: var(--belo-menta);
   color: #161618;
