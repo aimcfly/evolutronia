@@ -24,6 +24,7 @@ class CuentaAgenteORM(Base):
     comercios_vinculados_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
     umbral_coincidencia: Mapped[int] = mapped_column(Integer, nullable=False, default=80)
     automatico: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    congelado: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     tope_automatico_centavos: Mapped[int | None] = mapped_column(Integer, nullable=True)
     tope_automatico_moneda: Mapped[str | None] = mapped_column(String(16), nullable=True)
 
