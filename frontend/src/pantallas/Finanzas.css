@@ -368,6 +368,10 @@
     border: 1px solid var(--borde);
   }
 
+  .plan-valor {
+    grid-column: 2 / -1;
+  }
+
   .plan-fila-acciones {
     grid-column: 1 / -1;
     justify-content: flex-end;

@@ -585,13 +585,23 @@ export function Finanzas({ api, onNavegar, onNuevoPendiente }: PropsFinanzas) {
                   {idx + 1}
                 </span>
 
-                <input
-                  type="text"
-                  aria-label="Nombre de alcancía"
-                  value={fila.alcancia}
-                  onChange={(e) => actualizarFila(idx, { alcancia: e.target.value })}
-                  placeholder="alquiler"
-                />
+                {fila.alcancia.startsWith('agente:') ? (
+                  // El cupo del agente se identifica por su id: se muestra con su nombre y no se edita.
+                  <input
+                    type="text"
+                    aria-label="Nombre de alcancía"
+                    value={nombreAlcancia(fila.alcancia)}
+                    readOnly
+                  />
+                ) : (
+                  <input
+                    type="text"
+                    aria-label="Nombre de alcancía"
+                    value={fila.alcancia}
+                    onChange={(e) => actualizarFila(idx, { alcancia: e.target.value })}
+                    placeholder="alquiler"
+                  />
+                )}
 
                 <select
                   aria-label="Tipo de aporte"
@@ -603,6 +613,7 @@ export function Finanzas({ api, onNavegar, onNuevoPendiente }: PropsFinanzas) {
                 </select>
 
                 <input
+                  className="plan-valor"
                   type="text"
                   inputMode="decimal"
                   aria-label={fila.tipo === 'FIJO' ? 'Monto fijo en dólares' : 'Porcentaje'}
