@@ -76,12 +76,18 @@ class TestOperations:
     def __init__(self):
         self.operations = {}
 
+    def obtener(self, operation_id):
+        return self.operations.get(operation_id)
+
     def guardar(self, operation):
         self.operations[operation.id] = operation
 
 
 class TestMovements:
     __test__ = False
+
+    def listar(self):
+        return []
 
     def historial_compras(self, agent_id):
         return HistorialCompras()

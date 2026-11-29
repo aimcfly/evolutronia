@@ -200,7 +200,20 @@
   }
 
   .dock-envoltorio {
-    bottom: 12px;
+    bottom: 0;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: var(--fondo);
+    border-top: 1px solid var(--borde);
+    pointer-events: auto;
+  }
+
+  .dock-flotante {
+    width: 100%;
+    max-width: 420px;
+    justify-content: space-between;
+    padding: 4px;
+    background: transparent;
+    border: none;
   }
 
   .dock-item::after {

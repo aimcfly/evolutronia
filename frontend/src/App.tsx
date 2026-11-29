@@ -6,6 +6,7 @@ import { Icono, MarcaBelo, type NombreIcono } from './componentes/Iconos'
 import { formatearDinero } from './lib/dinero'
 import { Agente } from './pantallas/Agente'
 import { Bandeja } from './pantallas/Bandeja'
+import { Compra } from './pantallas/Compra'
 import { Inicio } from './pantallas/Inicio'
 import './App.css'
 
@@ -179,6 +180,8 @@ export default function App() {
           <Agente api={apiReal} />
         ) : rutaActual === '/bandeja' ? (
           <Bandeja api={apiReal} onNavegar={irA} onCambioPendientes={setPendientes} />
+        ) : rutaActual === '/compra' ? (
+          <Compra api={apiReal} onNavegar={irA} />
         ) : vistaActiva ? (
           <>
             <header className="encabezado-vista">

@@ -283,12 +283,12 @@ export function Agente({ api }: PropsAgente) {
         ...agente,
         reglas: { ...agente.reglas, congelado: !estabaCongelado },
       })
-      setAviso({
-        tipo: 'ok',
-        texto: estabaCongelado
-          ? 'Agente reactivado. Puede volver a evaluar compras bajo tus reglas.'
-          : 'Agente congelado. Rechazará cualquier compra hasta que lo reactives.',
-      })
+      if (estabaCongelado) {
+        setAviso({
+          tipo: 'ok',
+          texto: 'Agente reactivado. Puede volver a evaluar compras bajo tus reglas.',
+        })
+      }
     } catch (err) {
       setAviso({
         tipo: 'error',
