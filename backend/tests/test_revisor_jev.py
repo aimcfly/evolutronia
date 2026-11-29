@@ -226,3 +226,12 @@ def test_senales_de_un_cobro() -> None:
 
     assert suscripcion == 0.95
     assert sospechoso == 0.1
+
+
+def test_misma_clave_reutiliza_el_revisor(monkeypatch) -> None:
+    from evolutronia.adapters.outbound.puntuador.jev import revisor_desde_entorno
+
+    monkeypatch.setenv("TYPESAFE_API_KEY", "clave-falsa-de-prueba")
+    monkeypatch.setenv("JEV_MODO", "activo")
+
+    assert revisor_desde_entorno() is revisor_desde_entorno()

@@ -22,6 +22,7 @@ from evolutronia.domain.models import (
     PlanReparto,
     ReglaReparto,
     Reglas,
+    SolicitudCompra,
     TipoAporte,
     TipoOperacion,
 )
@@ -108,3 +109,17 @@ def sembrar_mes(belo: BeloGateway, agentes: AgentService, finanzas: FinanzasServ
         finanzas.registrar_gasto(f"agente:{agente.id}", destino, monto, actor)
 
     return MesDemo(agente_id=agente.id)
+
+
+def sembrar_compra_pendiente(compras, agente_id: str) -> None:
+    """Deja una compra esperando código, para que la bandeja de la demo no arranque vacía."""
+    compras.submit(
+        SolicitudCompra(
+            id=f"{agente_id}:demo-cargador",
+            agente_id=agente_id,
+            descripcion="cargador usb-c 65 w para laptop",
+            categoria="electronica",
+            presupuesto_max=Dinero(4_000, USD),
+            atributos={"potencia": "65W", "conector": "USB-C"},
+        )
+    )
