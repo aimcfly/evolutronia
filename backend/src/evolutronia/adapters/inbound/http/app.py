@@ -5,6 +5,7 @@ paquete y se registra en `crear_app`. Ninguna regla de negocio vive aquí.
 """
 
 import os
+from threading import RLock
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -122,9 +123,12 @@ def crear_app(
 
     app.state.belo = belo
     app.state.repositorio_agentes = repositorio_agentes
+    transaction_lock = RLock()
+
     app.state.agent_service = AgentService(
         belo,
         repositorio_agentes,
+        transaction_lock=transaction_lock,
     )
 
     # Jev es opcional: sin clave o con JEV_MODO apagado, todo sigue por reglas.
@@ -161,6 +165,7 @@ def crear_app(
         movimientos,
         finanzas_repo,
         demo_mode=demo.modo_demo(),
+        transaction_lock=transaction_lock,
     )
     app.state.purchase_service = CompraConAprobacion(
         servicio_compras, servicio_aprobaciones, repositorio_agentes
