@@ -106,3 +106,15 @@ def test_mes_sin_ingresos_da_un_mapa_vacio() -> None:
 
     assert m.total == Dinero(0)
     assert m.tramos == ()
+
+
+def test_gastos_repetidos_al_mismo_destino_se_suman_en_un_tramo() -> None:
+    dos = [
+        Gasto("agente:ag-1", "Suscripción", usd(12), Actor.AGENTE_AUTORIZACION_PREVIA),
+        Gasto("agente:ag-1", "Suscripción", usd(12), Actor.AGENTE_AUTORIZACION_PREVIA),
+    ]
+
+    m = mapa_de_la_plata(ENTRADAS, ASIGNADO, dos)
+
+    assert tramo(m, "agente:ag-1", "Suscripción").monto == usd(24)
+    assert [t.destino for t in m.tramos].count("Suscripción") == 1

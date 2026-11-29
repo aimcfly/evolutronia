@@ -81,6 +81,8 @@ class Reglas:
     # persona y tiene su propio tope, menor o igual al tope por compra.
     automatico: bool = False
     tope_automatico: Dinero | None = None
+    # Botón de pánico: si está congelado, el agente no compra nada hasta que la persona lo libere.
+    congelado: bool = False
 
 
 @dataclass(frozen=True)

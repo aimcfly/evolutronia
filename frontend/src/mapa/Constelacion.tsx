@@ -66,6 +66,7 @@ export function Constelacion({ datos, onTramo }: Props) {
 
       <div className="cn-cuerpo">
         <div className="cn-mapa">
+          <p className="cn-desliza">Desliza para ver todo el mapa.</p>
           <svg viewBox={`0 0 ${ANCHO} ${ALTO}`} role="img" aria-label="Mapa de la plata del mes">
             {c.trazos.map((t) => (
               <path

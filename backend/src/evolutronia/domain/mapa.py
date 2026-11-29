@@ -88,9 +88,14 @@ def mapa_de_la_plata(
         if gastado.get(alcancia, 0) > monto.centavos:
             raise ValueError(f"En «{alcancia}» se gastó más de lo que tenía asignado.")
 
+    # Gastos repetidos al mismo destino (ej. una suscripción cobrada dos veces) van en un tramo.
+    juntos: dict[tuple[str, str, Actor], int] = {}
     for g in gastos:
-        base = asignado[g.alcancia].centavos
-        _agregar(tramos, g.alcancia, g.destino, g.monto.centavos, base, moneda, g.actor)
+        llave = (g.alcancia, g.destino, g.actor)
+        juntos[llave] = juntos.get(llave, 0) + g.monto.centavos
+    for (alcancia, destino, actor), centavos in juntos.items():
+        base = asignado[alcancia].centavos
+        _agregar(tramos, alcancia, destino, centavos, base, moneda, actor)
     for alcancia, monto in asignado.items():
         queda = monto.centavos - gastado.get(alcancia, 0)
         _agregar(

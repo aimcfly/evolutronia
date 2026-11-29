@@ -43,6 +43,14 @@ def decidir(
     situacion: SituacionFinanciera,
     revisar: Revisor | None = None,
 ) -> Decision:
+    if cuenta.reglas.congelado:
+        congelado = Razon(
+            "AGENTE_CONGELADO",
+            "Congelaste al agente: no compra nada hasta que lo liberes.",
+            cumple=False,
+        )
+        return Decision(Veredicto.RECHAZAR, None, (), (congelado,))
+
     filtrado = filtrar(solicitud, productos, cuenta)
     if not filtrado.aprobados:
         razones = [
@@ -121,6 +129,15 @@ def _bloqueos_automatico(reglas: Reglas, elegido: Candidato) -> list[Razon]:
                 "BAJO_UMBRAL",
                 f"Coincide en {elegido.coincidencia} % y pediste al menos "
                 f"{reglas.umbral_coincidencia} %.",
+                cumple=False,
+            )
+        )
+
+    if any(r.codigo == "TEXTO_SOSPECHOSO" for r in elegido.razones):
+        bloqueos.append(
+            Razon(
+                "TEXTO_SOSPECHOSO",
+                "El producto trae instrucciones en su texto; necesito que lo revises tú.",
                 cumple=False,
             )
         )

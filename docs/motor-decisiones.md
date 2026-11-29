@@ -122,6 +122,9 @@ flowchart TD
 - Las alcancías que quedan sin nada llevan la razón `SIN_FONDOS`.
 - El reparto **siempre** pide aprobación: mueve plata entre cuentas de la persona.
 - La suma de lo asignado más lo libre es exactamente el ingreso. Hay una prueba que lo garantiza.
+- Un monto `FIJO` es una meta del mes: si ya se cubrió con un ingreso anterior, no se vuelve a pedir; si se cubrió en parte, se pide solo lo que falta (`ya_cubierto`).
+- Un reparto vencido (más de 15 minutos) no se ejecuta (`OPERACION_VENCIDA`). Un ingreso en otra moneda que la de la cuenta se rechaza (`MONEDA_INVALIDA`).
+- **Agente congelado** (`Reglas.congelado`): el motor rechaza toda compra antes de evaluar nada (`AGENTE_CONGELADO`). Es el botón de pánico ante un cobro raro.
 - Cada alcancía puede guardarse en otra moneda (`moneda`, ej. el colchón de emergencia en USDT, que rinde). El motor solo lo informa (`moneda_destino`); la conversión la hace el gateway de Belo (simulado) al ejecutar.
 - Un plan se valida al guardarlo: sin alcancías repetidas, sin valores negativos y con porcentajes que no sumen más de 100. Código: `domain/reparto.py`.
 

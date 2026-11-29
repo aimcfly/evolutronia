@@ -259,12 +259,54 @@ paths:
               properties:
                 monto: { $ref: "#/components/schemas/Dinero" }
                 concepto: { type: string, example: Pago cliente de Chile }
+                tipo:
+                  type: string
+                  enum: [pago_de_cliente, reembolso, prestamo, transferencia_propia, otro]
+                  description: Opcional. Si no viene, lo sugiere Jev; reembolso, préstamo y transferencia propia no reservan impuestos.
       responses:
         "201":
           description: Propuesta lista
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PropuestaReparto" }
+
+  /finanzas/resumen:
+    get:
+      summary: El mes en frases simples (cifras exactas, texto de plantilla)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { frases: ["Este mes entraron US$ 1.800,00 desde 4 fuentes."] }
+
+  /agentes/{id}/congelar:
+    post:
+      summary: Congela al agente (no compra nada hasta liberarlo)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: OK }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /agentes/{id}/descongelar:
+    post:
+      summary: Libera al agente
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: OK }
+
+  /finanzas/mapa:
+    get:
+      summary: Mapa de la plata del mes (datos para un diagrama Sankey)
+      description: |
+        Entradas → «Ingresos del mes» → alcancías y «Libre» → gastos y «<alcancía> · sin usar».
+        `actor` dice quién movió cada tramo (es el color en la pantalla).
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MapaPlata" }
 
   /chat:
     post:
@@ -357,6 +399,9 @@ components:
           allOf: [{ $ref: "#/components/schemas/Dinero" }]
           nullable: true
           description: Obligatorio si automatico es true. No puede superar tope_por_compra.
+        congelado:
+          type: boolean
+          description: Botón de pánico. Si es true, el agente no compra nada. Se cambia con POST /agentes/{id}/congelar y /descongelar.
 
     Agente:
       type: object
@@ -540,6 +585,8 @@ components:
       type: object
       required: [ingreso, aportes, libre, explicacion, operacion]
       properties:
+        tipo_ingreso: { type: string, example: pago_de_cliente, description: "O sin_clasificar" }
+        origen_tipo: { type: string, enum: [persona, modelo, sin_clasificar] }
         ingreso: { $ref: "#/components/schemas/Dinero" }
         aportes:
           type: array
@@ -547,6 +594,25 @@ components:
         libre: { $ref: "#/components/schemas/Dinero" }
         explicacion: { type: string }
         operacion: { $ref: "#/components/schemas/Operacion" }
+
+    MapaPlata:
+      type: object
+      required: [total, tramos]
+      properties:
+        total: { $ref: "#/components/schemas/Dinero" }
+        tramos:
+          type: array
+          items:
+            type: object
+            required: [origen, destino, monto, porcentaje, actor]
+            properties:
+              origen: { type: string, example: PayPal }
+              destino: { type: string, example: Ingresos del mes }
+              monto: { $ref: "#/components/schemas/Dinero" }
+              porcentaje: { type: number, example: 40.0, description: "Del origen, un decimal. Solo para mostrar." }
+              actor:
+                type: string
+                enum: [PERSONA, REPARTO, AGENTE_CON_APROBACION, AGENTE_AUTORIZACION_PREVIA, SIN_MOVER]
 
     Finanzas:
       type: object
@@ -562,3 +628,7 @@ components:
           type: array
           items: { $ref: "#/components/schemas/Alcancia" }
         plan: { $ref: "#/components/schemas/PlanReparto" }
+        alertas:
+          type: array
+          description: Cobros raros detectados (duplicado, inusual; con Jev, posible suscripción o cobro sospechoso). Solo avisan.
+          items: { $ref: "#/components/schemas/Razon" }

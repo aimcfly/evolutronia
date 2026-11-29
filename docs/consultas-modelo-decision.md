@@ -65,6 +65,8 @@ Ninguna respuesta produce `EJECUTAR` ni `RECHAZAR` por sí sola. El «% de coinc
 - `sin_modelo()` es el revisor cuando no hay clave.
 - `decidir(..., revisar=...)` acepta el revisor como opción. Si falla, sigue por reglas con `SIN_MODELO`. Si inventa productos, se ignoran. El adaptador de red de Jev implementa ese revisor.
 
+**Conexión real:** `adapters/outbound/puntuador/jev.py` (`RevisorJev`, `revisor_desde_entorno()`), con el modelo fijado `jev-1.14.0`, llamadas en paralelo, caché, tope diario y pausa tras 2 fallos. Prueba real del 28-nov (`backend/scripts/probar_jev.py`): detectó la compatibilidad del cargador correcto, el anuncio que dice 100 W con ficha de 45 W y el título con órdenes al agente. Latencia medida: ~300 ms por llamada.
+
 ## Consulta 2 — `clasificar_ingreso` (extra)
 
 **Cuándo:** se registra un ingreso con concepto en texto libre y la persona no eligió el tipo.
@@ -72,6 +74,12 @@ Ninguna respuesta produce `EJECUTAR` ni `RECHAZAR` por sí sola. El «% de coinc
 **Pregunta:** `tipo` = `pago_de_cliente` · `reembolso` · `prestamo` · `transferencia_propia` · `otro`, hecha dos veces con las opciones en orden inverso.
 **Uso:** prellena el tipo en la propuesta de reparto (un reembolso o un préstamo no reservan impuestos). La propuesta siempre pide aprobación.
 **Umbral:** confianza ≥ 0,6, las dos órdenes coinciden y margen ≥ 0,2. Si no, queda «sin clasificar» y la persona elige.
+
+## Consulta 3 — `revisar_cobro` (vigilar cobros)
+
+**Cuándo:** se registra un gasto o una compra. **Qué viaja:** solo el concepto, limpio de correos, teléfonos y números largos. **Preguntas:** `es_suscripcion` y `cobro_no_reconocible` (sí / no). **Uso:** con ≥ 0,85 o ≥ 0,70 suma las alertas `MODELO_POSIBLE_SUSCRIPCION` o `MODELO_COBRO_SOSPECHOSO`. El duplicado y el monto inusual los detecta el código. Las alertas solo avisan: nunca bloquean ni mueven plata.
+
+**En el código:** `domain/ingresos.py` (consulta 2, con dos órdenes, umbral y margen), `domain/cobros.py` (consulta 3) y `RevisorJev.clasificar_ingreso()` / `senales_cobro()`. Prueba real del 28-nov: «Pago factura cliente Valparaíso» → pago de cliente; «Reembolso Amazon» → reembolso; «NETFLIX.COM» → suscripción 0,89; «PAYPAL *XJ7K2 TEST 1.00» → sospechoso 0,78.
 
 ## Presupuesto
 

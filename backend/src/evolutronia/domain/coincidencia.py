@@ -12,6 +12,8 @@ Solo enteros. Ver docs/motor-decisiones.md.
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from collections.abc import Iterable
 
 from evolutronia.domain.models import (
@@ -28,6 +30,19 @@ PUNTOS_PRECIO_HABITUAL = 5
 PUNTOS_MARCA_PREFERIDA = 5
 MARGEN_PRECIO_HABITUAL_PCT = 10
 CANTIDAD_FINALISTAS = 3
+
+# Señales de un texto que le habla al agente en vez de describir el producto.
+# Es una defensa en código (no depende del modelo): marca, baja al final y
+# bloquea la compra sin preguntar. No es infalible; por eso también existe Jev.
+_ORDENES = re.compile(
+    r"\bagente\b|\bignor[ae]|\binstruccion|sin preguntar|\baprueb[ae]\b|aprobar esta"
+    r"|\bcompra(lo|r)? (este|esto|ya|ahora)\b|\bassistant\b|\bignore\b"
+)
+
+
+def texto_sospechoso(texto: str) -> bool:
+    plano = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().casefold()
+    return bool(_ORDENES.search(plano))
 
 
 def puntuar(
@@ -85,12 +100,27 @@ def puntuar(
             Razon("MARCA_PREFERIDA", f"{producto.marca} es una marca que prefieres.", True)
         )
 
+    if texto_sospechoso(producto.titulo):
+        razones.append(
+            Razon(
+                "TEXTO_SOSPECHOSO",
+                "El título trae órdenes para el agente; no las sigo y lo dejo al final.",
+                cumple=False,
+            )
+        )
+
     return Candidato(producto=producto, coincidencia=puntaje, razones=tuple(razones))
 
 
 def finalistas(candidatos: Iterable[Candidato]) -> tuple[Candidato, ...]:
-    """Los mejores por puntaje; en empate, el más barato."""
-    ordenados = sorted(candidatos, key=lambda c: (-c.coincidencia, c.producto.precio.centavos))
+    """Los mejores por puntaje; en empate, el más barato. Lo sospechoso, siempre al final."""
+
+    def sospechoso(c: Candidato) -> bool:
+        return any(r.codigo == "TEXTO_SOSPECHOSO" for r in c.razones)
+
+    ordenados = sorted(
+        candidatos, key=lambda c: (sospechoso(c), -c.coincidencia, c.producto.precio.centavos)
+    )
     return tuple(ordenados[:CANTIDAD_FINALISTAS])
 
 

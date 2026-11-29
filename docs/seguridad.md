@@ -68,3 +68,15 @@ El enlace será público y lo verá gente que no conocemos. Reglas:
 1. Rotarla primero en el proveedor (generar una nueva y revocar la vieja).
 2. Avisar en Discord, sin pegar la clave.
 3. Después se limpia el historial, si hace falta.
+
+## Ataque simulado local (28-nov, 9 p. m.)
+
+Contra la API en modo demo. Bloqueado: reinicio sin clave o con clave falsa (403); montos negativos, con decimales o con campos extra; planes con 10.000 reglas o porcentajes sobre 100; JSON inválido. El texto con `<script>` se guarda como dato y React lo muestra escapado.
+
+Encontrado y corregido:
+- **Ingreso absurdo** (10^18 centavos) aceptado → tope de US$ 1.000.000 por movimiento.
+- **Demo compartida:** lo que hace un visitante lo ve el siguiente → la demo se reinicia sola tras 10 minutos sin uso, nunca en medio de una sesión.
+- **Sin límite de peticiones** → máximo 30 escrituras (POST/PUT) por minuto por visitante en modo demo (429).
+- `/docs` y `/openapi.json` visibles → apagados en modo demo.
+
+Pendiente para el despliegue: repetirlo contra la URL pública, con `--proxy-headers` en uvicorn para que el límite use la IP real del visitante.
