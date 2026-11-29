@@ -1,20 +1,22 @@
-"""Botón de pánico: congelar o liberar al agente (Belo pidió «congelar ante un cobro raro»).
-
-Congelado, el motor rechaza toda compra antes de evaluar nada (`domain/decidir.py`).
-"""
-
-from dataclasses import replace
+"""Botón de pánico para congelar o liberar al agente."""
 
 from fastapi import APIRouter, Request
 
 router = APIRouter(prefix="/api/agentes", tags=["controles"])
 
 
-def _cambiar(request: Request, agente_id: str, congelado: bool) -> dict:
+def _cambiar(
+    request: Request,
+    agente_id: str,
+    congelado: bool,
+) -> dict:
     servicio = request.app.state.agent_service
-    agente = servicio.get(agente_id)  # 404 si no existe (AgentError)
-    servicio.update_rules(agente_id, replace(agente.reglas, congelado=congelado))
-    return {"agente_id": agente_id, "congelado": congelado}
+    agente = servicio.set_frozen(agente_id, congelado)
+
+    return {
+        "agente_id": agente.id,
+        "congelado": agente.reglas.congelado,
+    }
 
 
 @router.post("/{agente_id}/congelar")

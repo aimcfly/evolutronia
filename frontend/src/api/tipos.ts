@@ -136,6 +136,11 @@ export interface PropuestaReparto {
   operacion: Operacion
 }
 
+export interface AlertaFinanzas {
+  codigo: string
+  texto: string
+}
+
 export interface Finanzas {
   ingresos_del_mes: Dinero
   obligaciones_reservadas: Dinero
@@ -143,6 +148,7 @@ export interface Finanzas {
   libre: Dinero
   alcancias: Alcancia[]
   plan: PlanReparto
+  alertas?: AlertaFinanzas[]
 }
 
 export interface ErrorApi {

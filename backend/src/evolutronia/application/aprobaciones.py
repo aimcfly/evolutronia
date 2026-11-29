@@ -1,3 +1,4 @@
+from contextlib import AbstractContextManager
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
@@ -56,6 +57,8 @@ class ApprovalService:
         movements: RepositorioMovimientos,
         finances: RepositorioFinanzas,
         demo_mode: bool = False,
+        *,
+        transaction_lock: AbstractContextManager[object] | None = None,
     ):
         self._belo = belo
         self._agents = agents
@@ -66,7 +69,7 @@ class ApprovalService:
         self._demo_mode = demo_mode
         self._challenges: dict[str, ApprovalChallenge] = {}
         self._receipts: dict[str, Movimiento] = {}
-        self._lock = RLock()
+        self._lock = transaction_lock if transaction_lock is not None else RLock()
 
     def register(
         self,
