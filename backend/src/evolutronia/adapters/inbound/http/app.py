@@ -136,6 +136,7 @@ def crear_app(
     # Modo demostración: arranca con el mes de ejemplo ya cargado.
     if demo.modo_demo():
         app.state.demo = sembrar_mes(belo, app.state.agent_service, app.state.finanzas)
+        demo.proteger(app)
 
     return app
 

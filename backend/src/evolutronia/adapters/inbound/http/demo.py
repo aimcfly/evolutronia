@@ -7,8 +7,11 @@ puede borrarle la sesión a un jurado desde la versión pública.
 
 import hmac
 import os
+import threading
+import time
 
 from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 router = APIRouter(prefix="/api/demo", tags=["demo"])
 
@@ -25,9 +28,72 @@ def reiniciar(request: Request, x_demo_token: str = Header(default="")) -> dict:
     if not hmac.compare_digest(x_demo_token.strip(), esperado):
         raise HTTPException(status_code=403)
     # Import aquí para no crear un ciclo con app.py.
+
+    reiniciar_estado(request.app)
+    return {"estado": "reiniciada", "agente_id": request.app.state.demo.agente_id}
+
+
+def reiniciar_estado(app) -> None:
+    """Reemplaza todo el estado en memoria por un mes de ejemplo nuevo."""
     from evolutronia.adapters.inbound.http.app import crear_app
 
     nueva = crear_app()
-    request.app.state._state.clear()  # noqa: SLF001 — reemplaza el estado completo de la app
-    request.app.state._state.update(nueva.state._state)  # noqa: SLF001
-    return {"estado": "reiniciada", "agente_id": request.app.state.demo.agente_id}
+    app.state._state.clear()  # noqa: SLF001 — reemplaza el estado completo de la app
+    app.state._state.update(nueva.state._state)  # noqa: SLF001
+
+
+# --- Protección de la demo pública (todos los visitantes comparten el estado) ---
+
+INACTIVIDAD_SEGUNDOS = 600  # tras 10 min sin uso, el siguiente visitante encuentra la demo limpia
+ESCRITURAS_POR_MINUTO = 30  # por visitante, solo POST y PUT
+
+
+class GuardiaDemo:
+    def __init__(self, reloj=time.monotonic) -> None:
+        self._reloj = reloj
+        self._lock = threading.Lock()
+        self.ultimo_uso = reloj()
+        self._escrituras: dict[str, list[float]] = {}
+
+    def toca_reiniciar(self) -> bool:
+        with self._lock:
+            ahora = self._reloj()
+            inactiva = ahora - self.ultimo_uso > INACTIVIDAD_SEGUNDOS
+            self.ultimo_uso = ahora
+            return inactiva
+
+    def permitir_escritura(self, visitante: str) -> bool:
+        with self._lock:
+            ahora = self._reloj()
+            recientes = [t for t in self._escrituras.get(visitante, []) if ahora - t < 60]
+            if len(recientes) >= ESCRITURAS_POR_MINUTO:
+                self._escrituras[visitante] = recientes
+                return False
+            recientes.append(ahora)
+            self._escrituras[visitante] = recientes
+            return True
+
+
+def proteger(app, guardia: GuardiaDemo | None = None) -> None:
+    """En modo demo: reinicio por inactividad y límite de escrituras por visitante."""
+    guardia = guardia or GuardiaDemo()
+    # Vive en la app (no en app.state) para sobrevivir a los reinicios del estado.
+    app.guardia_demo = guardia
+
+    @app.middleware("http")
+    async def guardia_demo(request: Request, siguiente):
+        if guardia.toca_reiniciar():
+            reiniciar_estado(request.app)
+        if request.method in {"POST", "PUT"} and request.url.path != "/api/demo/reiniciar":
+            visitante = request.client.host if request.client else "desconocido"
+            if not guardia.permitir_escritura(visitante):
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "error": {
+                            "codigo": "DEMASIADAS_SOLICITUDES",
+                            "mensaje": "Vas muy rápido. Espera un minuto y vuelve a intentar.",
+                        }
+                    },
+                )
+        return await siguiente(request)
