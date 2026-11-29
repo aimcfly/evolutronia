@@ -2,10 +2,15 @@
 pedir compra → ver candidatos → código en pantalla (Belo simulado) → aprobar → baja el cupo
 → la compra aparece en el mapa y en el historial."""
 
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from threading import Barrier, Event
+
 import pytest
 from fastapi.testclient import TestClient
 
 from evolutronia.adapters.inbound.http.app import crear_app
+from evolutronia.domain.models import Dinero
 
 
 @pytest.fixture
@@ -171,3 +176,243 @@ def test_solicitud_refleja_compra_vencida(demo, monkeypatch) -> None:
     operacion = next(o for o in operaciones if o["id"] == solicitud["operacion"]["id"])
 
     assert operacion["estado"] == "VENCIDA"
+
+
+def test_recuperar_registro_financiero_tras_fallo(demo, monkeypatch) -> None:
+    c, agente = demo
+
+    finanzas = c.app.state.finanzas
+    original_register = finanzas.registrar_gasto
+
+    gastos_antes = c.get("/api/finanzas").json()["gastado_en_el_mes"]["centavos"]
+
+    cupo_antes = c.get(f"/api/agentes/{agente}").json()["cupo_disponible"]["centavos"]
+
+    operacion = c.get("/api/operaciones").json()[0]
+    operacion_id = operacion["id"]
+    monto = operacion["monto"]["centavos"]
+
+    def failing_register(*args, **kwargs):
+        raise RuntimeError("Simulated financial registration failure")
+
+    monkeypatch.setattr(
+        finanzas,
+        "registrar_gasto",
+        failing_register,
+    )
+
+    url = f"/api/operaciones/{operacion_id}/aprobar"
+    body = {"codigo": operacion["codigo_demo"]}
+
+    with pytest.raises(RuntimeError):
+        c.post(url, json=body)
+
+    cupo_despues = c.get(f"/api/agentes/{agente}").json()["cupo_disponible"]["centavos"]
+
+    assert cupo_despues == cupo_antes - monto
+
+    monkeypatch.setattr(
+        finanzas,
+        "registrar_gasto",
+        original_register,
+    )
+
+    retry = c.post(url, json=body)
+
+    assert retry.status_code == 200
+
+    gastos_despues = c.get("/api/finanzas").json()["gastado_en_el_mes"]["centavos"]
+
+    assert gastos_despues == gastos_antes + monto
+
+    cupo_final = c.get(f"/api/agentes/{agente}").json()["cupo_disponible"]["centavos"]
+
+    assert cupo_final == cupo_despues
+
+    movimientos = c.get("/api/movimientos").json()
+
+    assert sum(m["operacion_id"] == operacion_id for m in movimientos) == 1
+
+
+def test_no_duplicar_gasto_tras_fallo_parcial(demo, monkeypatch) -> None:
+    c, agente = demo
+    finanzas = c.app.state.finanzas
+    original_register = finanzas.registrar_gasto
+
+    gastos_antes = c.get("/api/finanzas").json()["gastado_en_el_mes"]["centavos"]
+
+    cupo_antes = c.get(f"/api/agentes/{agente}").json()["cupo_disponible"]["centavos"]
+
+    operacion = c.get("/api/operaciones").json()[0]
+    operacion_id = operacion["id"]
+    monto = operacion["monto"]["centavos"]
+
+    def partial_failure(*args, **kwargs):
+        original_register(*args, **kwargs)
+        raise RuntimeError("Failure after financial registration")
+
+    monkeypatch.setattr(
+        finanzas,
+        "registrar_gasto",
+        partial_failure,
+    )
+
+    url = f"/api/operaciones/{operacion_id}/aprobar"
+    body = {"codigo": operacion["codigo_demo"]}
+
+    with pytest.raises(RuntimeError):
+        c.post(url, json=body)
+
+    monkeypatch.setattr(
+        finanzas,
+        "registrar_gasto",
+        original_register,
+    )
+
+    retry = c.post(url, json=body)
+
+    assert retry.status_code == 200
+
+    gastos_finales = c.get("/api/finanzas").json()["gastado_en_el_mes"]["centavos"]
+
+    cupo_final = c.get(f"/api/agentes/{agente}").json()["cupo_disponible"]["centavos"]
+
+    assert cupo_final == cupo_antes - monto
+    assert gastos_finales == gastos_antes + monto
+
+    movimientos = c.get("/api/movimientos").json()
+
+    assert sum(m["operacion_id"] == operacion_id for m in movimientos) == 1
+
+
+def test_aprobaciones_concurrentes_no_duplican_gasto(demo) -> None:
+    c, agente = demo
+
+    gastos_antes = c.get("/api/finanzas").json()["gastado_en_el_mes"]["centavos"]
+
+    cupo_antes = c.get(f"/api/agentes/{agente}").json()["cupo_disponible"]["centavos"]
+
+    operacion = c.get("/api/operaciones").json()[0]
+    operacion_id = operacion["id"]
+    monto = operacion["monto"]["centavos"]
+
+    url = f"/api/operaciones/{operacion_id}/aprobar"
+    body = {"codigo": operacion["codigo_demo"]}
+
+    barrier = Barrier(4)
+
+    def approve():
+        barrier.wait(timeout=5)
+        return c.post(url, json=body)
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = [executor.submit(approve) for _ in range(4)]
+        responses = [future.result(timeout=10) for future in futures]
+
+    assert all(r.status_code == 200 for r in responses)
+    assert all(r.json() == responses[0].json() for r in responses)
+
+    gastos_finales = c.get("/api/finanzas").json()["gastado_en_el_mes"]["centavos"]
+
+    cupo_final = c.get(f"/api/agentes/{agente}").json()["cupo_disponible"]["centavos"]
+
+    assert gastos_finales == gastos_antes + monto
+    assert cupo_final == cupo_antes - monto
+
+    movimientos = c.get("/api/movimientos").json()
+
+    assert sum(m["operacion_id"] == operacion_id for m in movimientos) == 1
+
+
+def test_compras_concurrentes_revalidan_finanzas(demo, monkeypatch) -> None:
+    c, agente = demo
+    finanzas = c.app.state.finanzas
+
+    primera = c.get("/api/operaciones").json()[0]
+    monto = primera["monto"]["centavos"]
+
+    funding = c.post(
+        f"/api/agentes/{agente}/cupo",
+        json={"monto": {"centavos": 4000, "moneda": "USD"}},
+    )
+    assert funding.status_code == 200, funding.text
+
+    original_situation = finanzas.situacion_del_mes
+    initial = original_situation()
+
+    obligaciones = Dinero(
+        initial.ingresos_del_mes.centavos - initial.gastado_en_el_mes.centavos - monto,
+        "USD",
+    )
+
+    def limited_situation():
+        return replace(
+            original_situation(),
+            obligaciones_reservadas=obligaciones,
+        )
+
+    monkeypatch.setattr(
+        finanzas,
+        "situacion_del_mes",
+        limited_situation,
+    )
+
+    solicitud = pedir_cargador(c, agente, "segunda-compra")
+    assert solicitud.status_code == 201
+
+    segunda_id = solicitud.json()["operacion"]["id"]
+    segunda = next(o for o in c.get("/api/operaciones").json() if o["id"] == segunda_id)
+
+    registration_started = Event()
+    release_registration = Event()
+    second_finished = Event()
+
+    original_register = finanzas.registrar_gasto
+
+    def paused_register(*args, **kwargs):
+        if kwargs.get("operacion_id") == primera["id"]:
+            registration_started.set()
+            assert release_registration.wait(timeout=10)
+
+        return original_register(*args, **kwargs)
+
+    monkeypatch.setattr(
+        finanzas,
+        "registrar_gasto",
+        paused_register,
+    )
+
+    def approve(operation):
+        return c.post(
+            f"/api/operaciones/{operation['id']}/aprobar",
+            json={"codigo": operation["codigo_demo"]},
+        )
+
+    def approve_second():
+        try:
+            return approve(segunda)
+        finally:
+            second_finished.set()
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        first = executor.submit(approve, primera)
+
+        try:
+            assert registration_started.wait(timeout=5)
+            second = executor.submit(approve_second)
+            second_finished.wait(timeout=1)
+        finally:
+            release_registration.set()
+
+        first_response = first.result(timeout=10)
+        second_response = second.result(timeout=10)
+
+    assert first_response.status_code == 200
+    assert second_response.status_code == 409
+
+    assert second_response.json()["error"]["codigo"] == "SITUACION_FINANCIERA_CAMBIO"
+
+    assert (
+        original_situation().gastado_en_el_mes.centavos
+        == initial.gastado_en_el_mes.centavos + monto
+    )
