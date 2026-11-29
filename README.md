@@ -1,11 +1,11 @@
 # Evolutronia
 
-**Un agente de compras y ventas dentro de Belo que ordena tu plata y no puede pasarse ni un centavo.**
+**Un agente que ordena tu plata en Belo y no puede pasarse ni un centavo, y el cobro de Belo llevado a tu tienda online.**
 Hackathon 30X · reto Belo «Banca agéntica».
 
 | | |
 |---|---|
-| **Demo** | _(enlace de la demo publicada: se agrega el domingo)_ |
+| **Demo** | https://evolutronia-frontend.qaexqj.easypanel.host/ (Belo simulado) |
 | **Video** | _(enlace del pitch de 3 minutos: se agrega el domingo)_ |
 | **Probar en 2 minutos** | [ver abajo](#probar-en-2-minutos) |
 
@@ -21,7 +21,7 @@ Evolutronia es un agente dentro de la billetera Belo que:
 2. **Compra con su cupo y tus reglas:** tope por compra, categorías, marcas vetadas y comercios autorizados. Compara, explica por qué y te pide un código que vence en 15 minutos. Si lo autorizas antes, compra solo hasta un tope menor.
 3. **Vigila tus cobros:** avisa si te cobraron dos veces o si algo parece sospechoso, y con un toque **congelas al agente**.
 4. **Te muestra el mapa de la plata:** de dónde entró, a dónde fue y quién movió cada peso, más un resumen del mes en frases simples.
-5. **Cobra ventas** (skill de ventas): link de pago de Belo, pago anticipado y despacho solo con el pago confirmado por un aviso firmado. La ganancia entra al reparto. _(Construido en el motor; en la demo se muestra el ciclo de compras.)_
+5. **Cobra en tu tienda con Belo:** tu página de ventas (hecha con IA, en Tiendanube o en Shopify) suma «Pagar con Belo». El comprador paga por adelantado y más barato, sin crear cuenta; el despacho sale solo con el pago confirmado por un aviso firmado, y la ganancia entra al reparto. No creamos tiendas ni se vende dentro de Belo: Belo cobra y tú lo administras en tu app. _(La regla de despacho está en el motor; en la demo, la página de la tienda y el aviso son simulados.)_
 
 > El límite no es una promesa del modelo: es un saldo separado que se agota, y las reglas viven en código.
 
@@ -45,7 +45,7 @@ Evolutronia es un agente dentro de la billetera Belo que:
 
 ## Probar en 2 minutos
 
-_(Se completa con la demo publicada.)_ En local:
+En línea: https://evolutronia-frontend.qaexqj.easypanel.host/ (no necesita cuenta). En local:
 
 ```bash
 git clone https://github.com/aimcfly/evolutronia.git && cd evolutronia

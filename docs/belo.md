@@ -151,7 +151,7 @@ Resumen de la transcripción (no se sube: tiene nombres de participantes).
 **Qué cambia para nosotros:**
 - El reparto y la compra con presupuesto y aprobación responden casi literalmente a lo que Belo pidió. Son el centro del pitch.
 - La skill de ventas se presenta como **cobrar ventas entre fronteras** (compradores en otros países), no como dropshipping en sí, para quedar en el foco de Belo y lejos del otro reto («Plata sin fronteras»).
-- El link de pago real hoy es para dólares desde EE. UU.; el nuestro para compradores latinoamericanos es simulado y es roadmap.
+- El link de pago real existe para dólares desde EE. UU. y también para cobros en pesos (pruebas del 28 y 29-nov). Lo simulado es crearlo por API y el aviso firmado al pagarse.
 
 ## Competencia directa (investigación del 28-nov)
 
@@ -182,7 +182,7 @@ Capturas de una cuenta del equipo; no se suben porque muestran datos personales.
 - El colchón del reparto puede guardarse en una moneda que rinde: COLt o USDT. Es el ejemplo del pitch: «tu emergencia en COLt rinde 14 %».
 - El botón «Pagar con Belo» de la página de venta es **belopay**.
 - La tarjeta del agente es **una de las 3 tarjetas virtuales** que la persona puede pedir: una tarjeta solo para el agente, con su cupo.
-- Los beneficios para el comprador vienen de **belo benefits** (falta ver qué incluye).
+- Los beneficios para el comprador: ver [belopay y beneficios para el comprador](#belopay-y-beneficios-para-el-comprador-29-nov).
 - La UI de la demo debería sentirse como Belo: fondo oscuro, acento verde menta y violeta.
 
 ## Prueba real del link de pago (28-nov)
@@ -194,6 +194,25 @@ James creó en la app un link de pago por COP 100.000, lo abrió y lo pagó desd
 3. Abre la app del banco (Bancolombia), que pide su propia validación de seguridad.
 4. Se confirma la transacción y la plata entra a Belo.
 
-**Qué significa:** en Colombia, quien paga **no necesita tener Belo**: paga desde su banco por una página web (el flujo parece PSE). Falta confirmarlo con alguien sin cuenta de Belo: que abra un link y llegue hasta el formulario, sin pagar.
+**Qué significa:** en Colombia, quien paga **no necesita tener Belo**: paga desde su banco por una página web (el flujo parece PSE).
+
+**Segunda prueba (29-nov):** James creó otro link con un monto, se lo mandó por WhatsApp a una segunda persona y esa persona lo pagó. El link se comparte por cualquier canal y lo paga alguien distinto de quien lo creó.
 
 **Para la skill de ventas:** la gran fricción («el comprador tiene que descargar Belo») desaparece. El comprador paga desde su banco sin instalar nada, y descargar Belo pasa a ser una opción con beneficios, no un requisito. El link de pago que antes dábamos por simulado **existe de verdad para cobros en pesos**; lo que seguimos simulando es crearlo por API y recibir el aviso automático (webhook) cuando se paga.
+
+## belopay y beneficios para el comprador (29-nov)
+
+**Nuestra diferencia:** hoy el link de Belo se crea a mano y se manda por WhatsApp, uno por uno. Nosotros lo llevamos al checkout de la tienda del vendedor (su página hecha con IA, Tiendanube o Shopify): cada pedido genera su link, el pago confirmado habilita el despacho y la ganancia se reparte sola en las alcancías. **No creamos tiendas ni se vende dentro de Belo:** Belo cobra y el vendedor lo administra en su app. Para Belo es un canal nuevo de adquisición.
+
+| Dato | Detalle | Fuente | Confianza |
+|---|---|---|---|
+| Qué es belopay | Cobrar a clientes en pesos o cripto desde el saldo de Belo, reales por Pix o BTC por Lightning; se acredita al instante | [Ayuda de Belo](https://intercom.help/belo/en/articles/8441336-belopay-how-to-charge-your-customers-in-pesos-reais-or-cryptocurrencies) (oct-2026) | Alta |
+| Comisión del vendedor | Saldo de Belo: sin comisión indicada · Pix 2,5 % · Lightning 1,5 % | Misma | Alta |
+| Pagar sin cuenta | El comprador no necesita cuenta; recibe el comprobante por correo; el link vence a las 24 h | [Ayuda de Belo](https://intercom.help/belo/en/articles/9981450-how-to-pay-a-belopay-link) (ago-2026) | Alta |
+| Rendimiento en USDT/USDC | Cerca de 3 % anual, variable | [iProfesional](https://www.iprofesional.com/finanzas/455851-hace-trabajar-tus-criptomonedas-plataformas-que-mas-pagan-por-bitcoin-ethereum-y-usdt) (jul-2026) | Media |
+| Belo Travel | Hasta 65 % de descuento en más de 100.000 alojamientos | [belo.app/travel](https://www.belo.app/en-us/br/travel) | Alta |
+| Referidos | Hasta 10.000 USDT/USDC al mes según el volumen de los invitados en sus 3 primeros meses; las compras con belopay no cuentan | [Ayuda de Belo](https://intercom.help/belo/en/articles/8178516-how-does-the-referral-program-work) | Alta |
+
+**Al comprador se le ofrece:** pagar menos con Belo (el vendedor le pasa parte de la comisión que se ahorra), pagar sin crear cuenta, confirmación al instante y, si abre cuenta, dólares digitales con rendimiento y descuentos en viajes.
+
+**No se promete:** protección al comprador ni reembolsos (Belo no publica una política), bono fijo de bienvenida, cashback fijo ni descuentos en comercios con vigencia sin confirmar.
