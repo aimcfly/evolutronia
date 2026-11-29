@@ -75,7 +75,7 @@ def test_reinicio_automatico_no_interrumpe_pago(demo, monkeypatch):
             assert started.wait(timeout=5)
             clock[0] += INACTIVIDAD_SEGUNDOS + 1
 
-            response = c.get("/api/agentes")
+            response = c.get("/api/cuenta")
             current = app.state.demo.agente_id
         finally:
             release.set()
