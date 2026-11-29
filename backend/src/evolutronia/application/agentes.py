@@ -1,3 +1,4 @@
+from contextlib import AbstractContextManager
 from dataclasses import replace
 from threading import RLock
 from uuid import uuid4
@@ -15,10 +16,16 @@ class AgentError(Exception):
 
 
 class AgentService:
-    def __init__(self, belo: BeloGateway, repository: RepositorioAgentes):
+    def __init__(
+        self,
+        belo: BeloGateway,
+        repository: RepositorioAgentes,
+        *,
+        transaction_lock: AbstractContextManager[object] | None = None,
+    ):
         self._belo = belo
         self._repository = repository
-        self._lock = RLock()
+        self._lock = transaction_lock if transaction_lock is not None else RLock()
         self._creations: dict[str, tuple[str, Dinero, Reglas, str]] = {}
 
     def balance(self) -> Dinero:
@@ -101,7 +108,34 @@ class AgentService:
     ) -> CuentaAgente:
         with self._lock:
             agent = self.get(agent_id)
-            self._validate_rules(rules, agent.cupo_disponible.moneda)
+
+            rules = replace(
+                rules,
+                congelado=agent.reglas.congelado,
+            )
+
+            self._validate_rules(
+                rules,
+                agent.cupo_disponible.moneda,
+            )
+
+            updated = replace(agent, reglas=rules)
+            self._repository.guardar(updated)
+
+            return updated
+
+    def set_frozen(
+        self,
+        agent_id: str,
+        frozen: bool,
+    ) -> CuentaAgente:
+        with self._lock:
+            agent = self.get(agent_id)
+
+            rules = replace(
+                agent.reglas,
+                congelado=frozen,
+            )
 
             updated = replace(agent, reglas=rules)
             self._repository.guardar(updated)
