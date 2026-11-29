@@ -7,7 +7,7 @@ export interface Cuenta {
   saldo_principal: Dinero
 }
 
-export interface Reglas {
+export interface ReglasEntrada {
   tope_por_compra: Dinero
   categorias_permitidas?: string[]
   marcas_vetadas?: string[]
@@ -15,6 +15,10 @@ export interface Reglas {
   umbral_coincidencia: number
   automatico: boolean
   tope_automatico?: Dinero | null
+}
+
+export interface Reglas extends ReglasEntrada {
+  congelado?: boolean
 }
 
 export interface Agente {
