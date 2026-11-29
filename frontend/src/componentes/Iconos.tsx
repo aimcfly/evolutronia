@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
-export type NombreIcono = 'inicio' | 'agente' | 'compra' | 'bandeja' | 'finanzas' | 'historial'
+export type NombreIcono =
+  'inicio' | 'agente' | 'compra' | 'bandeja' | 'finanzas' | 'historial' | 'venta'
 
 const trazos: Record<NombreIcono, ReactNode> = {
   inicio: (
@@ -41,6 +42,12 @@ const trazos: Record<NombreIcono, ReactNode> = {
     <>
       <circle cx="12" cy="12" r="8" />
       <path d="M12 8v4l2.8 1.8" />
+    </>
+  ),
+  venta: (
+    <>
+      <path d="M4 10.5V5a1 1 0 0 1 1-1h5.5l8.5 8.5-6.5 6.5L4 10.5Z" />
+      <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
     </>
   ),
 }

@@ -1,0 +1,302 @@
+.venta {
+  display: grid;
+  gap: 24px;
+}
+
+.venta-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.venta-encabezado p {
+  margin-top: 6px;
+  color: var(--texto-secundario);
+}
+
+.venta-pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.venta-paso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--superficie-alta);
+  border: 1px solid var(--borde);
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+.venta-paso-num {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radio-pill);
+  background: var(--fondo);
+  border: 1px solid var(--borde-fuerte);
+  color: var(--texto-secundario);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.venta-paso-actual {
+  border-color: rgba(132, 102, 255, 0.5);
+  color: var(--texto);
+}
+
+.venta-paso-actual .venta-paso-num {
+  background: var(--belo-violeta);
+  border-color: var(--belo-violeta);
+  color: #ffffff;
+}
+
+.venta-paso-ok {
+  border-color: rgba(46, 242, 179, 0.4);
+  color: var(--texto);
+}
+
+.venta-paso-ok .venta-paso-num {
+  background: var(--belo-menta);
+  border-color: var(--belo-menta);
+  color: #161618;
+}
+
+/* Marco de navegador: deja claro que la venta ocurre en la tienda del vendedor, no en Belo. */
+.navegador-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+}
+
+.navegador-puntos {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.navegador-puntos i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--borde);
+}
+
+.navegador-url {
+  flex: 1;
+  padding: 3px 10px;
+  border-radius: var(--radio-pill);
+  background: var(--superficie-alta);
+  color: var(--texto-secundario);
+  font-size: 12px;
+}
+
+.pagina-venta-rol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.venta-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-producto-activo {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  background: var(--belo-violeta);
+  color: #ffffff;
+}
+
+.venta-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.pagina-venta,
+.aviso-vendedor {
+  display: grid;
+  gap: 20px;
+}
+
+.pagina-venta-top,
+.aviso-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.precios-comparados {
+  display: grid;
+  gap: 10px;
+}
+
+.precio-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  font-size: 14px;
+  color: var(--texto-secundario);
+}
+
+.precio-normal {
+  font-size: 1.05rem;
+  color: var(--texto-secundario);
+  text-decoration: line-through;
+}
+
+.precio-belo-fila {
+  border-color: rgba(46, 242, 179, 0.4);
+}
+
+.precio-belo-fila strong {
+  display: block;
+  color: var(--texto);
+}
+
+.precio-ahorro {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--belo-menta);
+}
+
+.precio-belo {
+  font-size: 1.35rem;
+  color: var(--belo-menta);
+  white-space: nowrap;
+}
+
+.venta-botones,
+.aviso-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.invitacion-belo {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--borde);
+}
+
+.beneficios-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.beneficios-lista li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--texto-secundario);
+}
+
+.venta-check {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--belo-menta);
+}
+
+.venta-sello {
+  font-size: 12px;
+  color: var(--texto-suave);
+  padding-top: 4px;
+}
+
+.aviso-espera,
+.aviso-confirmado {
+  display: grid;
+  gap: 16px;
+}
+
+.aviso-espera p {
+  font-size: 14px;
+  color: var(--texto-secundario);
+}
+
+.desglose-venta {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+}
+
+.desglose-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+  color: var(--texto-secundario);
+}
+
+.desglose-fila .monto {
+  color: var(--texto);
+  white-space: nowrap;
+}
+
+.desglose-ganancia {
+  padding-top: 10px;
+  border-top: 1px solid var(--borde);
+  font-size: 14.5px;
+  color: var(--texto);
+}
+
+.desglose-ganancia .monto {
+  font-size: 1.2rem;
+  color: var(--belo-menta);
+}
+
+@media (max-width: 900px) {
+  .venta-pasos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .venta-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .venta-pasos {
+    grid-template-columns: 1fr;
+  }
+}

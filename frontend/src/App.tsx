@@ -10,6 +10,7 @@ import { Compra } from './pantallas/Compra'
 import { Finanzas as PantallaFinanzas } from './pantallas/Finanzas'
 import { Historial } from './pantallas/Historial'
 import { Inicio } from './pantallas/Inicio'
+import { Venta } from './pantallas/Venta'
 import './App.css'
 
 interface DefinicionRuta {
@@ -100,6 +101,19 @@ const RUTAS: DefinicionRuta[] = [
       'Listado cronológico de movimientos ejecutados.',
       'Detalle de monto, fecha, cupo resultante y explicación legible.',
       'Filtros para revisar compras del agente o repartos de ingresos.',
+    ],
+  },
+  {
+    ruta: '/venta',
+    titulo: 'Cobra con Belo en tu tienda',
+    etiquetaDock: 'Venta',
+    icono: 'venta',
+    descripcion: 'Pagar con Belo en tu propia tienda; la ganancia llega a tus alcancías.',
+    rama: 'feat/ui-venta',
+    puntos: [
+      'Página de venta con descuento por pagar con Belo e invitación a belopay.',
+      'Validación de webhook firmado y orden de despacho al proveedor.',
+      'Envío automático de la ganancia neta al reparto de ingresos.',
     ],
   },
 ]
@@ -222,6 +236,12 @@ export default function App() {
           />
         ) : rutaActual === '/historial' ? (
           <Historial api={apiReal} onNavegar={irA} />
+        ) : rutaActual === '/venta' ? (
+          <Venta
+            api={apiReal}
+            onNavegar={irA}
+            onNuevoPendiente={() => setPendientes((n) => n + 1)}
+          />
         ) : vistaActiva ? (
           <>
             <header className="encabezado-vista">
