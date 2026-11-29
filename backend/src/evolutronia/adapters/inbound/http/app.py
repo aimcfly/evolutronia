@@ -234,4 +234,6 @@ def crear_app(
     return app
 
 
-app = crear_app()
+app = crear_app(
+    database_url=(os.environ.get("EVOLUTRONIA_DATABASE_URL") or None) if demo.modo_demo() else None,
+)

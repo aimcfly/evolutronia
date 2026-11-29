@@ -37,4 +37,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
 # Trust only explicitly configured reverse proxies.
 # One worker: demo state lives in memory.
 ENV FORWARDED_ALLOW_IPS=127.0.0.1
+ENV EVOLUTRONIA_DATABASE_URL=sqlite:////app/data/evolutronia.db
 CMD ["uvicorn", "evolutronia.adapters.inbound.http.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers"]
