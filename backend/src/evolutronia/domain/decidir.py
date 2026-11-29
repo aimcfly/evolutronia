@@ -125,6 +125,15 @@ def _bloqueos_automatico(reglas: Reglas, elegido: Candidato) -> list[Razon]:
             )
         )
 
+    if any(r.codigo == "TEXTO_SOSPECHOSO" for r in elegido.razones):
+        bloqueos.append(
+            Razon(
+                "TEXTO_SOSPECHOSO",
+                "El producto trae instrucciones en su texto; necesito que lo revises tú.",
+                cumple=False,
+            )
+        )
+
     sin_verificar = any(
         r.codigo == "REQUISITO_SIN_DATO" or r.codigo.startswith("MODELO_") for r in elegido.razones
     )

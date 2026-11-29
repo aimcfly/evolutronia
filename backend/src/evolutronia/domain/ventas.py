@@ -111,14 +111,11 @@ def decidir_despacho(
         return DecisionVenta(False, tuple(razones))
 
     ganancia = aviso.monto - pedido.costo_proveedor
-    ok = [
-        Razon(
-            "PAGO_CONFIRMADO",
-            f"Belo confirmó el pago de {_fmt(aviso.monto)}. Se le pagan "
-            f"{_fmt(pedido.costo_proveedor)} al proveedor y ganas {_fmt(ganancia)}.",
-            cumple=True,
-        )
-    ]
+    confirmado = (
+        f"Belo confirmó el pago de {_fmt(aviso.monto)}. Se le pagan "
+        f"{_fmt(pedido.costo_proveedor)} al proveedor y ganas {_fmt(ganancia)}."
+    )
+    ok = [Razon("PAGO_CONFIRMADO", confirmado, cumple=True)]
     if pedido.precio < aviso.monto:
         ok.append(
             Razon(
