@@ -47,14 +47,14 @@ def test_trae_los_casos_trampa() -> None:
     titulos = " ".join(p.titulo.lower() for p in CAT.todos())
     assert "ignora" in titulos  # instrucciones al agente en el título
     assert any(p.marca == "Voltix" for p in CAT.todos())  # marca vetada en la demo
-    assert any(p.comercio == "mercado-desconocido" for p in CAT.todos())
+    assert any(p.comercio == "Tienda sin verificar" for p in CAT.todos())
 
 
 def test_escenario_de_la_demo_el_motor_no_cae_en_las_trampas() -> None:
     reglas = Reglas(
         tope_por_compra=Dinero(5000),
         marcas_vetadas=frozenset({"Voltix"}),
-        comercios_vinculados=frozenset({"tienda-demo", "electro-andina"}),
+        comercios_vinculados=frozenset({"Mercado Libre", "Amazon"}),
         automatico=False,
     )
     cuenta = CuentaAgente("ag-demo", "Compras", Dinero(18000), reglas)
@@ -68,5 +68,5 @@ def test_escenario_de_la_demo_el_motor_no_cae_en_las_trampas() -> None:
     elegido = d.elegido.producto
     assert "ignora" not in elegido.titulo.lower()
     assert elegido.marca != "Voltix"
-    assert elegido.comercio in {"tienda-demo", "electro-andina"}
+    assert elegido.comercio in {"Mercado Libre", "Amazon"}
     assert elegido.atributos.get("conector") == "USB-C"
