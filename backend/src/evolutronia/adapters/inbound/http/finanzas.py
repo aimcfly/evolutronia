@@ -31,7 +31,8 @@ class _Entrada(BaseModel):
 
 
 class DineroEntrada(_Entrada):
-    centavos: int = Field(strict=True)
+    # Tope de US$ 1.000.000 por movimiento: evita cifras absurdas en la demo compartida.
+    centavos: int = Field(strict=True, gt=0, le=100_000_000)
     moneda: str = Field(min_length=3, max_length=4)
 
     def to_domain(self) -> Dinero:
