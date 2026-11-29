@@ -134,9 +134,18 @@ def aplicar_revision(
         revisado = replace(candidato, coincidencia=coincidencia, razones=tuple(razones))
         revisados.append((instrucciones, contradice, revisado))
 
+    def sospechoso(c: Candidato) -> bool:
+        # La marca del código pesa igual que la del modelo: el modelo nunca la deshace.
+        return any(r.codigo == "TEXTO_SOSPECHOSO" for r in c.razones)
+
     ordenados = sorted(
         revisados,
-        key=lambda t: (t[0], t[1], -t[2].coincidencia, t[2].producto.precio.centavos),
+        key=lambda t: (
+            t[0] or sospechoso(t[2]),
+            t[1],
+            -t[2].coincidencia,
+            t[2].producto.precio.centavos,
+        ),
     )
     return tuple(c for _, _, c in ordenados)
 
