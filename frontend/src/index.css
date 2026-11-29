@@ -235,8 +235,13 @@ code {
 }
 
 .estado-bloque-error {
-  border-color: rgba(240, 101, 111, 0.35);
-  background: rgba(240, 101, 111, 0.08);
+  border-color: rgba(240, 101, 111, 0.65);
+  background: rgba(240, 101, 111, 0.16);
+  color: #ffd5d8;
+}
+
+.estado-bloque-error h3 {
+  color: #ff8a93;
 }
 
 @media (prefers-reduced-motion: reduce) {
