@@ -6,6 +6,7 @@ import { Icono, MarcaBelo, type NombreIcono } from './componentes/Iconos'
 import { formatearDinero } from './lib/dinero'
 import { Agente } from './pantallas/Agente'
 import { Compra } from './pantallas/Compra'
+import { Finanzas as PantallaFinanzas } from './pantallas/Finanzas'
 import { Inicio } from './pantallas/Inicio'
 import './App.css'
 
@@ -179,6 +180,12 @@ export default function App() {
           <Agente api={apiReal} />
         ) : rutaActual === '/compra' ? (
           <Compra api={apiReal} onNavegar={irA} />
+        ) : rutaActual === '/finanzas' ? (
+          <PantallaFinanzas
+            api={apiReal}
+            onNavegar={irA}
+            onNuevoPendiente={() => setPendientes((n) => n + 1)}
+          />
         ) : vistaActiva ? (
           <>
             <header className="encabezado-vista">
