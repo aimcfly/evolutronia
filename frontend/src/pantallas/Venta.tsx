@@ -136,10 +136,11 @@ export function Venta({ api, onNavegar, onNuevoPendiente }: PropsVenta) {
     <div className="venta">
       <header className="venta-encabezado">
         <div>
-          <h1>Skill de ventas</h1>
+          <h1>Cobra con Belo en tu tienda</h1>
           <p>
-            Vende sin inventario en 9 países: reemplaza la contraentrega por pago anticipado con
-            Belo y reparte tu ganancia automáticamente.
+            Tu página hecha con IA, en Tiendanube o en Shopify suma el botón Pagar con Belo: el
+            comprador paga por adelantado y tú ves aquí cada cobro, con la ganancia repartida en tus
+            alcancías.
           </p>
         </div>
       </header>
@@ -184,9 +185,17 @@ export function Venta({ api, onNavegar, onNuevoPendiente }: PropsVenta) {
       </div>
 
       <div className="venta-layout">
-        <section className="superficie pagina-venta" aria-label="Página de venta para el comprador">
+        <section className="superficie pagina-venta" aria-label="Página de venta en tu tienda">
+          <div className="navegador-barra" aria-hidden="true">
+            <span className="navegador-puntos">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="navegador-url">🔒 tutienda.com</span>
+          </div>
           <div className="pagina-venta-rol">
-            <span className="badge badge-simulacion">Lo que ve tu comprador</span>
+            <span className="badge badge-simulacion">Así se ve en tu tienda</span>
             <span className="badge badge-ejecutar">Pago anticipado</span>
           </div>
 

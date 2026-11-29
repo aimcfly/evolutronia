@@ -74,6 +74,38 @@
   color: #161618;
 }
 
+/* Marco de navegador: deja claro que la venta ocurre en la tienda del vendedor, no en Belo. */
+.navegador-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+}
+
+.navegador-puntos {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.navegador-puntos i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--borde);
+}
+
+.navegador-url {
+  flex: 1;
+  padding: 3px 10px;
+  border-radius: var(--radio-pill);
+  background: var(--superficie-alta);
+  color: var(--texto-secundario);
+  font-size: 12px;
+}
+
 .pagina-venta-rol {
   display: flex;
   flex-wrap: wrap;

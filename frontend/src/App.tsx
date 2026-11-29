@@ -103,10 +103,10 @@ const RUTAS: DefinicionRuta[] = [
   },
   {
     ruta: '/venta',
-    titulo: 'Skill de ventas',
+    titulo: 'Cobra con Belo en tu tienda',
     etiquetaDock: 'Venta',
     icono: 'venta',
-    descripcion: 'Cobra ventas entre fronteras con belopay y envía la ganancia a tus alcancías.',
+    descripcion: 'Pagar con Belo en tu propia tienda; la ganancia llega a tus alcancías.',
     rama: 'feat/ui-venta',
     puntos: [
       'Página de venta con descuento por pagar con Belo e invitación a belopay.',
