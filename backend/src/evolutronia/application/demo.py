@@ -62,7 +62,7 @@ def reglas_demo() -> Reglas:
             {"electronica", "componentes", "insumos", "software", "oficina"}
         ),
         marcas_vetadas=frozenset({"Voltix"}),
-        comercios_vinculados=frozenset({"tienda-demo", "electro-andina"}),
+        comercios_vinculados=frozenset({"Mercado Libre", "Amazon"}),
         umbral_coincidencia=80,
         automatico=True,
         tope_automatico=Dinero(2_000, USD),
