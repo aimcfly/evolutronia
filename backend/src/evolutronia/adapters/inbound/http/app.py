@@ -4,22 +4,100 @@ Cada recurso del contrato (docs/contrato-api.yaml) es un router en este
 paquete y se registra en `crear_app`. Ninguna regla de negocio vive aquí.
 """
 
-from __future__ import annotations
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
-from fastapi import FastAPI
+from evolutronia.adapters.inbound.http import agentes, finanzas, salud
+from evolutronia.adapters.outbound.agentes_memoria import (
+    InMemoryAgentRepository,
+)
+from evolutronia.adapters.outbound.belo.simulado import (
+    SimulatedBeloGateway,
+)
+from evolutronia.adapters.outbound.finanzas_memoria import InMemoryFinanzasRepository
+from evolutronia.application.agentes import AgentError, AgentService
+from evolutronia.application.finanzas import FinanzasError, FinanzasService
+from evolutronia.application.ports import BeloGateway, RepositorioAgentes
+from evolutronia.domain.models import Dinero
 
-from evolutronia.adapters.inbound.http import salud
 
-from evolutronia.adapters.inbound.http.agentes import router as router_agentes
+async def agent_error(
+    request: Request,
+    exc: AgentError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status,
+        content={
+            "error": {
+                "codigo": exc.code,
+                "mensaje": exc.message,
+            }
+        },
+    )
 
 
-def crear_app() -> FastAPI:
+async def finanzas_error(
+    request: Request,
+    exc: FinanzasError,
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status,
+        content={"error": {"codigo": exc.code, "mensaje": exc.message}},
+    )
+
+
+async def validation_error(
+    request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+    code = "REGLAS_INVALIDAS" if request.url.path.endswith("/reglas") else "DATOS_INVALIDOS"
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "codigo": code,
+                "mensaje": "Los datos enviados no son válidos.",
+            }
+        },
+    )
+
+
+def crear_app(
+    *,
+    belo: BeloGateway | None = None,
+    repositorio_agentes: RepositorioAgentes | None = None,
+) -> FastAPI:
     app = FastAPI(title="Evolutronia", version="0.1.0")
+
+    if belo is None:
+        belo = SimulatedBeloGateway(Dinero(100000, "USD"))
+
+    if repositorio_agentes is None:
+        repositorio_agentes = InMemoryAgentRepository()
+
+    app.state.belo = belo
+    app.state.repositorio_agentes = repositorio_agentes
+    app.state.agent_service = AgentService(
+        belo,
+        repositorio_agentes,
+    )
+
+    app.state.finanzas = FinanzasService(belo, InMemoryFinanzasRepository())
+
+    app.add_exception_handler(AgentError, agent_error)
+    app.add_exception_handler(FinanzasError, finanzas_error)
+    app.add_exception_handler(
+        RequestValidationError,
+        validation_error,
+    )
+
     app.include_router(salud.router)
-    app.include_router(router_agentes)
+    app.include_router(agentes.router)
+    app.include_router(finanzas.router)
+
     return app
 
-
-app = crear_app()
 
 app = crear_app()

@@ -1,0 +1,175 @@
+/* Colores por quién movió la plata (paleta validada para daltonismo).
+   El estilo global puede sobrescribir estas variables. */
+.mapa-plata {
+  --mapa-persona: #257de0;
+  --mapa-aprobado: #f47230;
+  --mapa-previo: #00b894;
+  --mapa-quieto: #a3a3a3;
+  --mapa-texto: #191919;
+  --mapa-texto-2: #666666;
+  --mapa-nodo: #3d3d3d;
+  --mapa-borde: rgba(11, 11, 11, 0.1);
+  --mapa-halo: #ffffff;
+  color: var(--mapa-texto);
+}
+
+@media (prefers-color-scheme: dark) {
+  .mapa-plata {
+    --mapa-persona: #338ced;
+    --mapa-aprobado: #e76624;
+    --mapa-previo: #00a888;
+    --mapa-quieto: #6b6b6b;
+    --mapa-texto: #efefef;
+    --mapa-texto-2: #9c9c9c;
+    --mapa-nodo: #d0d0d0;
+    --mapa-borde: rgba(255, 255, 255, 0.1);
+    --mapa-halo: #191919;
+  }
+}
+
+.mapa-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.mapa-cabecera h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.mapa-sub {
+  margin: 4px 0 0;
+  color: var(--mapa-texto-2);
+}
+
+.mapa-boton {
+  border: 1px solid var(--mapa-borde);
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.mapa-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+  color: var(--mapa-texto-2);
+  font-size: 0.9rem;
+}
+
+.mapa-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mapa-muestra {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.mapa-muestra.actor-persona {
+  background: var(--mapa-persona);
+}
+.mapa-muestra.actor-aprobado {
+  background: var(--mapa-aprobado);
+}
+.mapa-muestra.actor-previo {
+  background: var(--mapa-previo);
+}
+.mapa-muestra.actor-quieto {
+  background: var(--mapa-quieto);
+}
+
+.mapa-lienzo svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mapa-cinta {
+  fill-opacity: 0.45;
+  cursor: pointer;
+  transition: fill-opacity 120ms;
+}
+
+.mapa-cinta.activa {
+  fill-opacity: 0.85;
+}
+
+.mapa-cinta.actor-persona {
+  fill: var(--mapa-persona);
+}
+.mapa-cinta.actor-aprobado {
+  fill: var(--mapa-aprobado);
+}
+.mapa-cinta.actor-previo {
+  fill: var(--mapa-previo);
+}
+.mapa-cinta.actor-quieto {
+  fill: var(--mapa-quieto);
+  fill-opacity: 0.25;
+}
+
+.mapa-nodo {
+  fill: var(--mapa-nodo);
+}
+
+.mapa-etiqueta {
+  font-size: 13px;
+  fill: var(--mapa-texto);
+  stroke: var(--mapa-halo);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.mapa-monto {
+  fill: var(--mapa-texto-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.mapa-detalle {
+  min-height: 1.4em;
+  color: var(--mapa-texto-2);
+  font-size: 0.95rem;
+  margin: 8px 0 0;
+}
+
+.mapa-vacio {
+  color: var(--mapa-texto-2);
+}
+
+.mapa-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.mapa-tabla th,
+.mapa-tabla td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--mapa-borde);
+}
+
+.mapa-tabla .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mapa-tabla tbody tr {
+  cursor: pointer;
+}

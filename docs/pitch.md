@@ -7,7 +7,7 @@ tags: [pitch, entrega]
 
 # Pitch (2 minutos)
 
-Dueño: James. **Entrega: video de máximo 3 minutos, en español**, subido a HackRadar antes del domingo 29 a las 12:00 hora Colombia. Lo preparamos para 2 minutos (consejo de la sesión «Eleva tu pitch»). Si quedamos finalistas, se presenta en vivo ante Belo el lunes 30 o el martes 1-dic.
+Dueño: James. **Entrega: video de máximo 3 minutos, en español**, subido a HackRadar antes del domingo 29 a las 5:00 p. m. (nuevo cierre del reto). Lo preparamos para 2 minutos (consejo de la sesión «Eleva tu pitch»). Si quedamos finalistas, se presenta en vivo ante Belo el lunes 30 o el martes 1-dic.
 
 Estructura: gancho con un dato (nunca «Hola, me llamo…»), problema en una frase, qué construimos en 20 segundos, demo del flujo real sin cortes, stack y por qué, cierre con equipo y siguiente paso concreto. Unas 270 palabras.
 
@@ -49,7 +49,7 @@ Detalle y fuentes: [belo.md](belo.md#competencia-directa-investigación-del-28-n
 
 ## Por confirmar antes de grabar
 
-- [x] Formato: video de máximo 3 minutos, en español. Cierre: domingo 12:00 hora Colombia.
+- [x] Formato: video de máximo 3 minutos, en español. Cierre: domingo 5:00 p. m. (extensión del reto Banca Agéntica).
 - [ ] Agregar 10 segundos de stack: FastAPI, React, motor con pruebas, Jev como segunda revisión.
 - [ ] Revisar que el guion use las palabras de Belo («presupuesto», «me pregunte», «porcentaje de cada ingreso»).
 - [ ] Cifra pública de vendedores de Dropi; si no hay, se dice «miles», sin número.
