@@ -53,8 +53,8 @@ Frase corta para el video o la ronda en vivo: «Cada ingreso que entra se queda 
 |---|---|---|
 | Impacto | 30 % | Personas que hoy no pueden cobrar fácil empiezan a tener ingresos; fin del riesgo de la contraentrega |
 | Innovación | 20 % | El agente gana antes de gastar; el modelo de IA solo puede quitar permisos |
-| Funciona | 20 % | Una operación completa en vivo y el momento «ignora las reglas» |
-| Viabilidad para Belo | 20 % | APIs que Belo ya publica, usuarios nuevos, referidos |
+| Viabilidad técnica | 20 % | Una operación completa en vivo y el momento «ignora las reglas» |
+| Viabilidad de implementación | 20 % | Lo que Belo ya tiene (alcancías, link de pago, tarjeta, MCP) + tabla honesta de qué es simulado; usuarios nuevos y referidos |
 | Presentación | 10 % | 2 minutos, una historia, un cierre con pedido concreto |
 
 ## Por confirmar antes de grabar
