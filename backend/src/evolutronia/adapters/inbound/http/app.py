@@ -11,18 +11,36 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from evolutronia.adapters.inbound.http import agentes, controles, demo, finanzas, salud
+from evolutronia.adapters.inbound.http import (
+    agentes,
+    aprobaciones,
+    compras,
+    controles,
+    demo,
+    finanzas,
+    salud,
+)
 from evolutronia.adapters.outbound.agentes_memoria import (
     InMemoryAgentRepository,
 )
 from evolutronia.adapters.outbound.belo.simulado import (
     SimulatedBeloGateway,
 )
+from evolutronia.adapters.outbound.catalogo.simulado import CatalogoSimulado
 from evolutronia.adapters.outbound.finanzas_memoria import InMemoryFinanzasRepository
+from evolutronia.adapters.outbound.memoria import MovimientosEnMemoria, OperacionesEnMemoria
 from evolutronia.adapters.outbound.puntuador.jev import RevisorJev, revisor_desde_entorno
 from evolutronia.application.agentes import AgentError, AgentService
-from evolutronia.application.demo import SALDO_INICIAL, sembrar_mes
+from evolutronia.application.aprobaciones import ApprovalService
+from evolutronia.application.compras import PurchaseService
+from evolutronia.application.demo import SALDO_INICIAL, sembrar_compra_pendiente, sembrar_mes
 from evolutronia.application.finanzas import FinanzasError, FinanzasService
+from evolutronia.application.integracion import (
+    AprobacionConFinanzas,
+    CompraConAprobacion,
+    ExplicadorPlantilla,
+    FinanzasComoRepositorio,
+)
 from evolutronia.application.ports import BeloGateway, RepositorioAgentes
 from evolutronia.domain.models import Dinero
 
@@ -120,6 +138,37 @@ def crear_app(
         vigia=jev.senales_cobro if jev else None,
     )
 
+    # Compras y aprobaciones (servicios de Jose) unidos con finanzas y Jev.
+    catalogo = CatalogoSimulado()
+    operaciones = OperacionesEnMemoria()
+    movimientos = MovimientosEnMemoria()
+    finanzas_repo = FinanzasComoRepositorio(app.state.finanzas)
+    servicio_compras = PurchaseService(
+        belo,
+        repositorio_agentes,
+        catalogo,
+        operaciones,
+        movimientos,
+        finanzas_repo,
+        ExplicadorPlantilla(),
+        reviewer=revisor,
+    )
+    servicio_aprobaciones = ApprovalService(
+        belo,
+        repositorio_agentes,
+        catalogo,
+        operaciones,
+        movimientos,
+        finanzas_repo,
+        demo_mode=demo.modo_demo(),
+    )
+    app.state.purchase_service = CompraConAprobacion(
+        servicio_compras, servicio_aprobaciones, repositorio_agentes
+    )
+    app.state.approval_service = AprobacionConFinanzas(
+        servicio_aprobaciones, app.state.finanzas, app.state.purchase_service
+    )
+
     app.add_exception_handler(AgentError, agent_error)
     app.add_exception_handler(FinanzasError, finanzas_error)
     app.add_exception_handler(
@@ -131,11 +180,14 @@ def crear_app(
     app.include_router(agentes.router)
     app.include_router(finanzas.router)
     app.include_router(controles.router)
+    app.include_router(compras.router)
+    app.include_router(aprobaciones.router)
     app.include_router(demo.router)
 
     # Modo demostración: arranca con el mes de ejemplo ya cargado.
     if demo.modo_demo():
         app.state.demo = sembrar_mes(belo, app.state.agent_service, app.state.finanzas)
+        sembrar_compra_pendiente(app.state.purchase_service, app.state.demo.agente_id)
         demo.proteger(app)
 
     return app

@@ -347,4 +347,14 @@ def revisor_desde_entorno():
     if not clave or modo != "activo":
         return sin_modelo
     tope = int(os.environ.get("JEV_TOPE_DIARIO", "200"))
-    return RevisorJev(enviar_http(clave), tope_diario=tope)
+    # Una sola instancia por clave y tope: la caché y el tope diario sobreviven a los
+    # reinicios de la demo (si no, cada reinicio volvería a consultar lo mismo).
+    llave = (hashlib.sha256(clave.encode()).hexdigest(), tope)
+    with _INSTANCIAS_LOCK:
+        if llave not in _INSTANCIAS:
+            _INSTANCIAS[llave] = RevisorJev(enviar_http(clave), tope_diario=tope)
+        return _INSTANCIAS[llave]
+
+
+_INSTANCIAS: dict[tuple[str, int], RevisorJev] = {}
+_INSTANCIAS_LOCK = threading.Lock()

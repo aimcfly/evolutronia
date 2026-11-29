@@ -52,6 +52,7 @@ class PurchaseService:
         movements: RepositorioMovimientos,
         finances: RepositorioFinanzas,
         explainer: Explicador,
+        reviewer=None,
     ):
         self._belo = belo
         self._agents = agents
@@ -60,6 +61,8 @@ class PurchaseService:
         self._movements = movements
         self._finances = finances
         self._explainer = explainer
+        # Revisor opcional de finalistas (Jev). Sin él, el motor decide solo por reglas.
+        self._reviewer = reviewer
         self._requests: dict[str, PurchaseResult] = {}
         self._lock = RLock()
 
@@ -115,6 +118,7 @@ class PurchaseService:
                 agent,
                 history,
                 finances,
+                revisar=self._reviewer,
             )
 
             if decision.veredicto == Veredicto.EJECUTAR:
