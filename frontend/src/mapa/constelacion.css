@@ -218,3 +218,32 @@
 .cn-vacio {
   color: var(--cn-texto-2);
 }
+
+/* En el celular el mapa conserva un tamaño legible y se recorre deslizando. */
+.cn-desliza {
+  display: none;
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--cn-texto-2);
+}
+
+@media (max-width: 700px) {
+  .cn {
+    padding: 20px 16px 16px;
+    border-radius: 20px;
+  }
+
+  .cn-mapa {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-color: var(--cn-linea) transparent;
+  }
+
+  .cn-mapa svg {
+    min-width: 760px;
+  }
+
+  .cn-desliza {
+    display: block;
+  }
+}
