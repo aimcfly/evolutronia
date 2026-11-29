@@ -8,6 +8,7 @@ import { Agente } from './pantallas/Agente'
 import { Bandeja } from './pantallas/Bandeja'
 import { Compra } from './pantallas/Compra'
 import { Finanzas as PantallaFinanzas } from './pantallas/Finanzas'
+import { Historial } from './pantallas/Historial'
 import { Inicio } from './pantallas/Inicio'
 import './App.css'
 
@@ -219,6 +220,8 @@ export default function App() {
             onNavegar={irA}
             onNuevoPendiente={() => setPendientes((n) => n + 1)}
           />
+        ) : rutaActual === '/historial' ? (
+          <Historial api={apiReal} onNavegar={irA} />
         ) : vistaActiva ? (
           <>
             <header className="encabezado-vista">
