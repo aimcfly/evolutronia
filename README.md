@@ -6,7 +6,7 @@ Hackathon 30X · reto Belo «Banca agéntica».
 | | |
 |---|---|
 | **Demo** | https://evolutronia-frontend.qaexqj.easypanel.host/ (Belo simulado) |
-| **Video** | _(enlace del pitch de 3 minutos: se agrega el domingo)_ |
+| **Video** | https://youtu.be/Er9oyYxb_Yg (pitch, 2:33) |
 | **Probar en 2 minutos** | [ver abajo](#probar-en-2-minutos) |
 
 <!-- CAPTURA: pantalla de inicio con el mapa de la plata (docs/img/inicio.png) -->
