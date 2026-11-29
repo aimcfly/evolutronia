@@ -1,0 +1,147 @@
+.inicio {
+  display: grid;
+  gap: 24px;
+}
+
+.inicio-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.inicio-encabezado p {
+  margin-top: 6px;
+  color: var(--texto-secundario);
+}
+
+.inicio-acciones {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.inicio-mapa .cn {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-superficie);
+}
+
+.inicio-detalle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.bloque-lista {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.bloque-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.enlace-accion {
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  color: var(--texto-secundario);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.enlace-accion:hover {
+  color: var(--belo-menta);
+}
+
+.lista-alcancias {
+  display: grid;
+  gap: 16px;
+}
+
+.fila-alcancia {
+  display: grid;
+  gap: 7px;
+}
+
+.fila-alcancia-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.fila-alcancia-nombre {
+  color: var(--texto);
+  font-weight: 500;
+}
+
+.pista-progreso {
+  height: 7px;
+  border-radius: var(--radio-pill);
+  background: var(--superficie-activa);
+  overflow: hidden;
+}
+
+.relleno-progreso {
+  height: 100%;
+  border-radius: var(--radio-pill);
+  background: var(--belo-menta);
+}
+
+.relleno-agente {
+  background: var(--belo-violeta);
+}
+
+.lista-actividad {
+  display: grid;
+  gap: 14px;
+}
+
+.fila-actividad {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borde);
+}
+
+.fila-actividad:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.fila-actividad-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fila-actividad-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fila-actividad-fecha {
+  font-size: 12.5px;
+  color: var(--texto-suave);
+}
+
+.fila-actividad-texto {
+  font-size: 13.5px;
+  color: var(--texto-secundario);
+}
+
+@media (max-width: 960px) {
+  .inicio-detalle {
+    grid-template-columns: 1fr;
+  }
+}
