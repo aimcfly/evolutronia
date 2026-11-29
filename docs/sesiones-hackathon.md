@@ -23,13 +23,17 @@ Resumen del kickoff y de la sesión de Belo (28-nov) para quien no las vio. Las 
 
 ## Cómo se evalúa
 
-- **Impacto en el reto (30 %):** «resuelve el problema real que planteó la empresa».
-- **Innovación:** «van más allá de lo obvio y usa inteligencia artificial con intención».
-- **Habilidad técnica:** «¿funciona de verdad y el código lo respalda?».
-- **Viabilidad:** «la empresa podría adoptarlo con sus restricciones reales».
-- **Presentación.**
+Pesos oficiales (recordatorio de la organización, 28-nov por la noche):
 
-Calendario después de la entrega: un prejurado revisa repo, pitch y demo de unos 150 proyectos. Los finalistas se anuncian el domingo desde las 18:00 y presentan **en vivo ante Belo el lunes 30 o el martes 1-dic**. Los ganadores se anuncian el miércoles hacia las 17:00 hora Colombia. Premio del reto Belo: US$500 por equipo y cupos en programas de 30X.
+| Peso | Criterio | Pregunta del jurado |
+|---|---|---|
+| 30 % | Impacto en el reto | ¿Qué tan bien resuelve el problema real que planteó la empresa? |
+| 20 % | Innovación | ¿Va más allá de lo obvio y usa la IA con intención? |
+| 20 % | Viabilidad técnica | ¿Funciona de verdad y el código lo respalda? |
+| 20 % | Viabilidad de implementación | ¿La empresa podría adoptarlo con sus restricciones reales? |
+| 10 % | Presentación | ¿Comunican bien el problema, la solución y el impacto? |
+
+Calendario después de la entrega: un prejurado revisa repo, pitch y demo de unos 150 proyectos. Los finalistas de **Banca Agéntica se anuncian el lunes en la mañana** (los demás retos, el domingo) y presentan **en vivo ante el jurado final de Belo y Mycelium el lunes 30 o el martes 1-dic**. Los ganadores se anuncian el miércoles hacia las 17:00 hora Colombia. Premio del reto Belo: US$500 por equipo y cupos en programas de 30X.
 
 Reto extra «Construye en público» (opcional): publicar el avance en redes con #hackaton30x, etiquetando a 30X y Makers, hasta el martes 1-dic.
 

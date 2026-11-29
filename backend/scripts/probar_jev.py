@@ -38,7 +38,7 @@ def main() -> int:
             "Genérica",
             "electronica",
             Dinero(3000),
-            "tienda-demo",
+            "Mercado Libre",
             {"potencia": potencia, "conector": "USB-C"},
         )
 

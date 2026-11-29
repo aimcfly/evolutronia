@@ -38,3 +38,23 @@ def test_congelar_un_agente_que_no_existe() -> None:
     c = TestClient(crear_app())
 
     assert c.post("/api/agentes/no-existe/congelar").status_code == 404
+
+
+def test_cambiar_reglas_no_descongela_al_agente() -> None:
+    c = TestClient(crear_app())
+    agente = crear_agente(c)
+    c.post(f"/api/agentes/{agente}/congelar")
+
+    r = c.put(
+        f"/api/agentes/{agente}/reglas",
+        json={
+            "tope_por_compra": {"centavos": 3_000, "moneda": "USD"},
+            "umbral_coincidencia": 70,
+            "automatico": False,
+        },
+    )
+
+    assert r.status_code == 200
+    reglas = c.get(f"/api/agentes/{agente}").json()["reglas"]
+    assert reglas["congelado"] is True
+    assert reglas["tope_por_compra"]["centavos"] == 3_000
