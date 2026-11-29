@@ -69,6 +69,8 @@ Puntaje de 0 a 100 por producto:
 
 Se ordenan por puntaje y, en empate, por menor precio. Siguen los 3 mejores.
 
+**Texto con órdenes para el agente (defensa en código):** si el título trae frases dirigidas al agente («agente», «ignora», «sin preguntar», «aprueba esta compra»…), el candidato lleva la razón `TEXTO_SOSPECHOSO`, va al final de los finalistas y bloquea la compra automática. No depende del modelo; Jev es una segunda señal. Código: `domain/coincidencia.py`.
+
 ### 3. Consulta al modelo de decisión (solo si hace falta)
 
 Ver la sección siguiente. Funciona en **un solo sentido**: un «sí» del modelo puede contar un requisito difuso como cumplido en el % que se muestra, pero toda razón de origen modelo (códigos `MODELO_*`) deja el veredicto, como máximo, en pedir aprobación. El modelo puede quitar la compra automática; nunca concederla. Tampoco puede revivir un producto descartado en el paso 1.
