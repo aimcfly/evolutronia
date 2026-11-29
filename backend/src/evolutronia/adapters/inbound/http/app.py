@@ -4,8 +4,11 @@ Cada recurso del contrato (docs/contrato-api.yaml) es un router en este
 paquete y se registra en `crear_app`. Ninguna regla de negocio vive aquí.
 """
 
+import os
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from evolutronia.adapters.inbound.http import agentes, controles, demo, finanzas, salud
@@ -71,7 +74,26 @@ def crear_app(
     belo: BeloGateway | None = None,
     repositorio_agentes: RepositorioAgentes | None = None,
 ) -> FastAPI:
-    app = FastAPI(title="Evolutronia", version="0.1.0")
+    # En la versión pública (modo demo) no se publica la documentación interactiva.
+    publica = demo.modo_demo()
+    app = FastAPI(
+        title="Evolutronia",
+        version="0.1.0",
+        docs_url=None if publica else "/docs",
+        redoc_url=None if publica else "/redoc",
+        openapi_url=None if publica else "/openapi.json",
+    )
+    origenes = [
+        o.strip() for o in os.environ.get("EVOLUTRONIA_ORIGENES", "").split(",") if o.strip()
+    ]
+    if origenes:
+        # Solo los orígenes declarados (ej. https://demo.dominio) pueden llamar a la API.
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origenes,
+            allow_methods=["GET", "POST", "PUT"],
+            allow_headers=["Content-Type", "Idempotency-Key", "X-Demo-Token"],
+        )
 
     if belo is None:
         inicial = SALDO_INICIAL if demo.modo_demo() else 100000
