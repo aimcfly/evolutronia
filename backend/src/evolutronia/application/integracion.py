@@ -97,30 +97,41 @@ class CompraConAprobacion:
 
 
 class AprobacionConFinanzas:
-    """Aprobaciones + la compra pagada aparece en finanzas. Delegación transparente."""
+    """Aprobaciones + la compra pagada aparece en finanzas."""
 
     def __init__(
-        self, aprobaciones: ApprovalService, finanzas: FinanzasService, compras: CompraConAprobacion
+        self,
+        aprobaciones: ApprovalService,
+        finanzas: FinanzasService,
+        compras: CompraConAprobacion,
     ) -> None:
         self._aprobaciones = aprobaciones
         self._finanzas = finanzas
         self._compras = compras
-        self._registradas: set[str] = set()
         self._lock = RLock()
 
     def approve(self, operation_id: str, code: str):
-        movimiento = self._aprobaciones.approve(operation_id, code)
         with self._lock:
-            if operation_id not in self._registradas and movimiento.agente_id:
-                self._registradas.add(operation_id)
-                titulo = self._compras.titulos.get(operation_id, "Compra del agente")
+            movimiento = self._aprobaciones.approve(
+                operation_id,
+                code,
+            )
+
+            if movimiento.agente_id:
+                titulo = self._compras.titulos.get(
+                    operation_id,
+                    "Compra del agente",
+                )
+
                 self._finanzas.registrar_gasto(
                     f"agente:{movimiento.agente_id}",
                     titulo,
                     movimiento.monto,
                     Actor.AGENTE_CON_APROBACION,
+                    operacion_id=operation_id,
                 )
-        return movimiento
+
+            return movimiento
 
     def __getattr__(self, nombre: str):
         return getattr(self._aprobaciones, nombre)

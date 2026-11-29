@@ -105,6 +105,7 @@ class FinanzasService:
         self._lock = RLock()
         self._repartos: dict[str, _Reparto] = {}
         self._mes = _Mes()
+        self._gastos_registrados: dict[str, tuple[Gasto, tuple[Razon, ...]]] = {}
 
     # --- Lectura ---
 
@@ -210,18 +211,58 @@ class FinanzasService:
             return reparto.operacion
 
     def registrar_gasto(
-        self, alcancia: str, destino: str, monto: Dinero, actor: Actor
+        self,
+        alcancia: str,
+        destino: str,
+        monto: Dinero,
+        actor: Actor,
+        *,
+        operacion_id: str | None = None,
     ) -> tuple[Razon, ...]:
-        """Lo llama la compra ejecutada: aparece en el mapa y en el mes, y se vigila el cobro."""
-        suscripcion, sospechoso = self._senales(destino)
+        """Registra un gasto sin duplicarlo al reintentar la operación."""
+        gasto = Gasto(alcancia, destino, monto, actor)
+
         with self._lock:
-            cobro = Cobro(destino, monto, dia=datetime.now(UTC).day)
-            alertas = revisar_cobro(
-                cobro, self._mes.cobros, suscripcion=suscripcion, sospechoso=sospechoso
+            if operacion_id is not None:
+                previous = self._gastos_registrados.get(operacion_id)
+
+                if previous is not None:
+                    previous_gasto, previous_alertas = previous
+
+                    if previous_gasto != gasto:
+                        raise FinanzasError(
+                            "IDEMPOTENCIA_CONFLICTO",
+                            "La operación ya tiene otro gasto asociado.",
+                            409,
+                        )
+
+                    return previous_alertas
+
+            suscripcion, sospechoso = self._senales(destino)
+
+            cobro = Cobro(
+                destino,
+                monto,
+                dia=datetime.now(UTC).day,
             )
-            self._mes.gastos.append(Gasto(alcancia, destino, monto, actor))
+
+            alertas = revisar_cobro(
+                cobro,
+                self._mes.cobros,
+                suscripcion=suscripcion,
+                sospechoso=sospechoso,
+            )
+
+            self._mes.gastos.append(gasto)
             self._mes.cobros.append(cobro)
             self._mes.alertas.extend(alertas)
+
+            if operacion_id is not None:
+                self._gastos_registrados[operacion_id] = (
+                    gasto,
+                    alertas,
+                )
+
             return alertas
 
     def clasificacion(self, operacion_id: str) -> Clasificacion | None:
