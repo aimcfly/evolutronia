@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from evolutronia.adapters.inbound.http import agentes, demo, finanzas, salud
+from evolutronia.adapters.inbound.http import agentes, controles, demo, finanzas, salud
 from evolutronia.adapters.outbound.agentes_memoria import (
     InMemoryAgentRepository,
 )
@@ -108,6 +108,7 @@ def crear_app(
     app.include_router(salud.router)
     app.include_router(agentes.router)
     app.include_router(finanzas.router)
+    app.include_router(controles.router)
     app.include_router(demo.router)
 
     # Modo demostración: arranca con el mes de ejemplo ya cargado.

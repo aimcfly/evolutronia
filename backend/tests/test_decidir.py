@@ -194,3 +194,16 @@ def test_cada_razon_tiene_texto() -> None:
     d = decide([producto()], cuenta())
 
     assert all(r.texto for r in d.razones)
+
+
+def test_agente_congelado_no_compra_nada() -> None:
+    from dataclasses import replace as _r
+
+    c = cuenta(automatico=True, tope_automatico=40)
+    congelada = _r(c, reglas=_r(c.reglas, congelado=True))
+
+    d = decide([producto()], congelada)
+
+    assert d.veredicto == Veredicto.RECHAZAR
+    assert d.elegido is None
+    assert "AGENTE_CONGELADO" in codigos(d)

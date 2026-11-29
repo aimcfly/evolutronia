@@ -29,6 +29,7 @@ from evolutronia.domain.models import (
     TipoOperacion,
 )
 from evolutronia.domain.reparto import repartir, validar_plan
+from evolutronia.domain.resumen import resumir_mes
 
 VIGENCIA_APROBACION = timedelta(minutes=15)
 
@@ -133,6 +134,12 @@ class FinanzasService:
             asignado = {k: Dinero(v, moneda) for k, v in self._mes.asignado.items()}
             return mapa_de_la_plata(self._entradas_agrupadas(), asignado, self._mes.gastos)
 
+    def resumen(self) -> tuple[str, ...]:
+        """El mes en frases simples (cifras del mapa, texto de plantilla)."""
+        mapa = self.mapa()
+        with self._lock:
+            return resumir_mes(mapa, self._mes.alertas)
+
     # --- Escritura ---
 
     def reemplazar_plan(self, plan: PlanReparto) -> EstadoFinanzas:
@@ -150,12 +157,17 @@ class FinanzasService:
         """Si la persona no dice el tipo, lo sugiere el modelo; si no hay certeza, plan completo."""
         if monto.centavos <= 0:
             raise FinanzasError("MONTO_INVALIDO", "El ingreso debe ser mayor que cero.", 422)
+        moneda_cuenta = self._belo.saldo_principal().moneda
+        if monto.moneda != moneda_cuenta:
+            raise FinanzasError(
+                "MONEDA_INVALIDA", f"La cuenta opera en {moneda_cuenta}; convierte antes.", 422
+            )
         clasificacion = self._clasificar(concepto, tipo)
         with self._lock:
             plan, nota = plan_segun_tipo(self._repo.plan(), clasificacion.tipo)
             clasificacion = replace(clasificacion, nota=nota)
             try:
-                propuesta = repartir(monto, plan)
+                propuesta = repartir(monto, plan, ya_cubierto=self._mes.asignado)
             except ValueError as error:
                 raise FinanzasError("PLAN_INVALIDO", str(error), 422) from error
             operacion = Operacion(
@@ -178,6 +190,11 @@ class FinanzasService:
                 raise FinanzasError("OPERACION_NO_ENCONTRADA", "La operación no existe.", 404)
             if reparto.ejecutado:
                 return reparto.operacion
+            if reparto.operacion.vence_en <= datetime.now(UTC):
+                reparto.operacion = replace(reparto.operacion, estado=EstadoOperacion.VENCIDA)
+                raise FinanzasError(
+                    "OPERACION_VENCIDA", "La propuesta venció; registra el ingreso de nuevo.", 410
+                )
             clave = reparto.operacion.clave_idempotencia
             for aporte in reparto.propuesta.aportes:
                 if aporte.asignado.centavos > 0:

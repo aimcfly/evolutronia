@@ -13,6 +13,8 @@ Ver docs/motor-decisiones.md.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from evolutronia.domain.models import (
     AporteReparto,
     Dinero,
@@ -41,14 +43,19 @@ def validar_plan(plan: PlanReparto) -> None:
         raise ValueError(f"Los porcentajes del plan suman {suma_pct} %, más de 100 %.")
 
 
-def repartir(ingreso: Dinero, plan: PlanReparto) -> PropuestaReparto:
+def repartir(
+    ingreso: Dinero, plan: PlanReparto, ya_cubierto: Mapping[str, int] | None = None
+) -> PropuestaReparto:
+    """`ya_cubierto`: centavos que cada alcancía ya recibió en el mes. Un monto FIJO
+    es una meta mensual: solo se pide lo que falta para cubrirla."""
     validar_plan(plan)
+    cubierto = ya_cubierto or {}
     restante = ingreso.centavos
     aportes: list[AporteReparto] = []
 
     for regla in plan.reglas:
         if regla.tipo == TipoAporte.FIJO:
-            pedido = regla.valor
+            pedido = max(0, regla.valor - cubierto.get(regla.alcancia, 0))
         else:
             pedido = ingreso.centavos * regla.valor // 100
         asignado = min(pedido, restante)

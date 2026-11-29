@@ -196,3 +196,59 @@ def test_cobro_duplicado_aparece_como_alerta() -> None:
     alertas = c.get("/api/finanzas").json()["alertas"]
 
     assert [a["codigo"] for a in alertas] == ["COBRO_DUPLICADO"]
+
+
+# --- Revisión de Codex: vigencia, moneda y fijo mensual ---
+
+
+def test_reparto_vencido_no_se_ejecuta() -> None:
+    from dataclasses import replace
+    from datetime import UTC, datetime, timedelta
+
+    import pytest
+
+    from evolutronia.application.finanzas import FinanzasError
+
+    c, app = cliente()
+    c.put("/api/finanzas/plan", json=PLAN)
+    op = c.post("/api/finanzas/ingresos", json={"monto": usd(100_000), "concepto": "PayPal"}).json()
+    s = app.state.finanzas
+    r = s._repartos[op["operacion"]["id"]]  # noqa: SLF001 — se fuerza el vencimiento
+    r.operacion = replace(r.operacion, vence_en=datetime.now(UTC) - timedelta(minutes=1))
+
+    with pytest.raises(FinanzasError) as e:
+        s.ejecutar_reparto(op["operacion"]["id"])
+
+    assert e.value.code == "OPERACION_VENCIDA"
+    assert c.get("/api/finanzas").json()["libre"] == usd(200_000)
+
+
+def test_ingreso_en_otra_moneda_se_rechaza() -> None:
+    c, _ = cliente()
+
+    r = c.post(
+        "/api/finanzas/ingresos",
+        json={"monto": {"centavos": 100, "moneda": "EUR"}, "concepto": "x"},
+    )
+
+    assert r.status_code == 422
+    assert r.json()["error"]["codigo"] == "MONEDA_INVALIDA"
+
+
+def test_alquiler_fijo_se_cubre_una_vez_en_el_mes() -> None:
+    c, app = cliente()
+    c.put(
+        "/api/finanzas/plan",
+        json={"reglas": [{"alcancia": "alquiler", "tipo": "FIJO", "valor": 50_000}]},
+    )
+    for concepto in ("PayPal", "Wise"):
+        op = c.post(
+            "/api/finanzas/ingresos", json={"monto": usd(60_000), "concepto": concepto}
+        ).json()
+        app.state.finanzas.ejecutar_reparto(op["operacion"]["id"])
+
+    saldos = {
+        a["nombre"]: a["saldo"]["centavos"] for a in c.get("/api/finanzas").json()["alcancias"]
+    }
+
+    assert saldos["alquiler"] == 50_000

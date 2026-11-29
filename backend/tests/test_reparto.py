@@ -113,3 +113,25 @@ def test_plan_valido_pasa() -> None:
 def test_repartir_valida_el_plan() -> None:
     with pytest.raises(ValueError):
         repartir(usd(100), plan(ReglaReparto("a", PCT, 101)))
+
+
+# --- Monto fijo: se cubre una vez por mes, no en cada ingreso ---
+
+
+def test_fijo_ya_cubierto_en_el_mes_no_se_pide_otra_vez() -> None:
+    p = repartir(usd(1000), PLAN_DEMO, ya_cubierto={"alquiler": 50_000})
+
+    assert asignado(p, "alquiler") == 0
+    assert asignado(p, "impuestos") == 15_000
+
+
+def test_fijo_cubierto_en_parte_pide_solo_lo_que_falta() -> None:
+    p = repartir(usd(1000), PLAN_DEMO, ya_cubierto={"alquiler": 30_000})
+
+    assert asignado(p, "alquiler") == 20_000
+
+
+def test_fijo_cubierto_no_afecta_a_los_porcentajes() -> None:
+    p = repartir(usd(1000), PLAN_DEMO, ya_cubierto={"impuestos": 999_999})
+
+    assert asignado(p, "impuestos") == 15_000
