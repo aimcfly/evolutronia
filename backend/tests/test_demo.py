@@ -9,6 +9,7 @@ from evolutronia.adapters.inbound.http.app import crear_app
 @pytest.fixture
 def demo(monkeypatch):
     monkeypatch.setenv("EVOLUTRONIA_DEMO", "1")
+    monkeypatch.setenv("EVOLUTRONIA_DEMO_TOKEN", "clave-de-prueba")
     monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
     app = crear_app()
     return TestClient(app), app
@@ -55,7 +56,31 @@ def test_reiniciar_deja_la_demo_como_nueva(demo) -> None:
     )
     assert c.get("/api/finanzas").json()["ingresos_del_mes"]["centavos"] == 185_000
 
-    r = c.post("/api/demo/reiniciar")
+    r = c.post("/api/demo/reiniciar", headers={"X-Demo-Token": "clave-de-prueba"})
 
     assert r.status_code == 200
     assert c.get("/api/finanzas").json()["ingresos_del_mes"]["centavos"] == 180_000
+
+
+def test_reiniciar_sin_la_clave_correcta_se_rechaza(demo) -> None:
+    c, _ = demo
+
+    assert c.post("/api/demo/reiniciar").status_code == 403
+    assert c.post("/api/demo/reiniciar", headers={"X-Demo-Token": "otra"}).status_code == 403
+
+
+def test_sin_clave_configurada_el_reinicio_no_existe(monkeypatch) -> None:
+    monkeypatch.setenv("EVOLUTRONIA_DEMO", "1")
+    monkeypatch.delenv("EVOLUTRONIA_DEMO_TOKEN", raising=False)
+    c = TestClient(crear_app())
+
+    assert c.post("/api/demo/reiniciar", headers={"X-Demo-Token": ""}).status_code == 404
+
+
+def test_resumen_del_mes_de_ejemplo(demo) -> None:
+    c, _ = demo
+    frases = c.get("/api/finanzas/resumen").json()["frases"]
+
+    assert frases[0] == "Este mes entraron US$ 1.800,00 desde 4 fuentes."
+    assert "5 compras" in frases[2]  # la suscripción duplicada cuenta una vez, con su alerta
+    assert frases[3].startswith("Te avisó de")

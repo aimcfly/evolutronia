@@ -270,6 +270,31 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PropuestaReparto" }
 
+  /finanzas/resumen:
+    get:
+      summary: El mes en frases simples (cifras exactas, texto de plantilla)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              example: { frases: ["Este mes entraron US$ 1.800,00 desde 4 fuentes."] }
+
+  /agentes/{id}/congelar:
+    post:
+      summary: Congela al agente (no compra nada hasta liberarlo)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: OK }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /agentes/{id}/descongelar:
+    post:
+      summary: Libera al agente
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: OK }
+
   /finanzas/mapa:
     get:
       summary: Mapa de la plata del mes (datos para un diagrama Sankey)
@@ -374,6 +399,9 @@ components:
           allOf: [{ $ref: "#/components/schemas/Dinero" }]
           nullable: true
           description: Obligatorio si automatico es true. No puede superar tope_por_compra.
+        congelado:
+          type: boolean
+          description: Botón de pánico. Si es true, el agente no compra nada. Se cambia con POST /agentes/{id}/congelar y /descongelar.
 
     Agente:
       type: object

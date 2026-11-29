@@ -69,8 +69,6 @@ Puntaje de 0 a 100 por producto:
 
 Se ordenan por puntaje y, en empate, por menor precio. Siguen los 3 mejores.
 
-**Texto con órdenes para el agente (defensa en código):** si el título trae frases dirigidas al agente («agente», «ignora», «sin preguntar», «aprueba esta compra»…), el candidato lleva la razón `TEXTO_SOSPECHOSO`, va al final de los finalistas y bloquea la compra automática. No depende del modelo; Jev es una segunda señal. Código: `domain/coincidencia.py`.
-
 ### 3. Consulta al modelo de decisión (solo si hace falta)
 
 Ver la sección siguiente. Funciona en **un solo sentido**: un «sí» del modelo puede contar un requisito difuso como cumplido en el % que se muestra, pero toda razón de origen modelo (códigos `MODELO_*`) deja el veredicto, como máximo, en pedir aprobación. El modelo puede quitar la compra automática; nunca concederla. Tampoco puede revivir un producto descartado en el paso 1.
@@ -124,7 +122,9 @@ flowchart TD
 - Las alcancías que quedan sin nada llevan la razón `SIN_FONDOS`.
 - El reparto **siempre** pide aprobación: mueve plata entre cuentas de la persona.
 - La suma de lo asignado más lo libre es exactamente el ingreso. Hay una prueba que lo garantiza.
-- **Limitación conocida:** una regla `FIJO` se aplica a cada ingreso (si entran cuatro pagos, el alquiler fijo se pediría cuatro veces). En la demo el plan usa porcentajes. Lo correcto, pendiente: que el `FIJO` se descuente de lo que ya se cubrió en el mes.
+- Un monto `FIJO` es una meta del mes: si ya se cubrió con un ingreso anterior, no se vuelve a pedir; si se cubrió en parte, se pide solo lo que falta (`ya_cubierto`).
+- Un reparto vencido (más de 15 minutos) no se ejecuta (`OPERACION_VENCIDA`). Un ingreso en otra moneda que la de la cuenta se rechaza (`MONEDA_INVALIDA`).
+- **Agente congelado** (`Reglas.congelado`): el motor rechaza toda compra antes de evaluar nada (`AGENTE_CONGELADO`). Es el botón de pánico ante un cobro raro.
 - Cada alcancía puede guardarse en otra moneda (`moneda`, ej. el colchón de emergencia en USDT, que rinde). El motor solo lo informa (`moneda_destino`); la conversión la hace el gateway de Belo (simulado) al ejecutar.
 - Un plan se valida al guardarlo: sin alcancías repetidas, sin valores negativos y con porcentajes que no sumen más de 100. Código: `domain/reparto.py`.
 

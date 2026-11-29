@@ -86,6 +86,11 @@ def registrar_ingreso(ingreso: IngresoEntrada, request: Request) -> dict:
     return _propuesta(propuesta, operacion, s.clasificacion(operacion.id))
 
 
+@router.get("/resumen")
+def resumen(request: Request) -> dict:
+    return {"frases": list(servicio(request).resumen())}
+
+
 @router.get("/mapa")
 def mapa(request: Request) -> dict:
     return _mapa(servicio(request).mapa())

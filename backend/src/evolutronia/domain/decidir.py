@@ -43,6 +43,14 @@ def decidir(
     situacion: SituacionFinanciera,
     revisar: Revisor | None = None,
 ) -> Decision:
+    if cuenta.reglas.congelado:
+        congelado = Razon(
+            "AGENTE_CONGELADO",
+            "Congelaste al agente: no compra nada hasta que lo liberes.",
+            cumple=False,
+        )
+        return Decision(Veredicto.RECHAZAR, None, (), (congelado,))
+
     filtrado = filtrar(solicitud, productos, cuenta)
     if not filtrado.aprobados:
         razones = [
