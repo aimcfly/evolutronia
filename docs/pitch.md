@@ -25,6 +25,16 @@ Casi todos los equipos van a mostrar «un agente que compra con límites». Nues
 
 Detalle y fuentes: [belo.md](belo.md#competencia-directa-investigación-del-28-nov). Lo propio de Belo que el agente aprovecha: plata entre fronteras, dólares digitales que rinden y cambio entre monedas latinoamericanas sin comisión.
 
+## Cómo gana Belo
+
+Para la pregunta del jurado sobre viabilidad: «¿y Belo qué gana?».
+
+- **Usuarios nuevos que hoy no tiene:** vendedores de dropshipping y sus compradores, que llegan por el link de pago y el programa de referidos.
+- **Más plata que se queda en Belo:** cada ingreso se reparte en alcancías dentro de Belo, y el colchón queda en una moneda que rinde.
+- **Más transacciones:** comisión en cada link de pago, uso de la tarjeta del agente y conversiones de moneda.
+
+Frase corta para el video o la ronda en vivo: «Cada ingreso que entra se queda ordenado dentro de Belo, y cada venta trae un usuario nuevo».
+
 ## Guion
 
 **[0:00–0:20] Gancho.** «Todos los equipos de hoy le enseñaron a un agente a gastar tu plata. Nosotros le enseñamos a ganarla primero. Evolutronia es un agente dentro de Belo que vende por ti y compra por ti, y no puede pasarse ni un centavo de lo que le permites.»
