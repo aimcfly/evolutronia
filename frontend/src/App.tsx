@@ -7,6 +7,7 @@ import { formatearDinero } from './lib/dinero'
 import { Agente } from './pantallas/Agente'
 import { Bandeja } from './pantallas/Bandeja'
 import { Compra } from './pantallas/Compra'
+import { Finanzas as PantallaFinanzas } from './pantallas/Finanzas'
 import { Historial } from './pantallas/Historial'
 import { Inicio } from './pantallas/Inicio'
 import './App.css'
@@ -110,12 +111,20 @@ function normalizarRuta(pathname: string): string {
   return pathname || '/'
 }
 
+// En la versión desplegada nunca se muestran datos de ejemplo: si el backend no
+// responde, se dice. Los ejemplos solo sirven en desarrollo, sin backend levantado.
+const EXIGE_BACKEND = import.meta.env.PROD
+
+type Conexion = 'probando' | 'lista' | 'caida'
+
 export default function App() {
   const [rutaActual, setRutaActual] = useState<string>(() =>
     normalizarRuta(window.location.pathname),
   )
   const [finanzas, setFinanzas] = useState<Finanzas>(finanzasEjemplo)
   const [pendientes, setPendientes] = useState<number>(operacionesEjemplo.length)
+  const [conexion, setConexion] = useState<Conexion>(EXIGE_BACKEND ? 'probando' : 'lista')
+  const [intento, setIntento] = useState(0)
 
   const apiReal = useMemo(() => crearClienteApi({ modo: 'real' }), [])
 
@@ -135,15 +144,23 @@ export default function App() {
           setFinanzas(finanzasResp)
         }
         setPendientes(ops.length)
+        setConexion('lista')
       })
       .catch(() => {
-        // Sin backend local levantado: mantiene los datos coherentes de MAPA_DEMO_COMPLETO.
+        if (!activo) return
+        // En desarrollo, sin backend levantado, se mantienen los datos de MAPA_DEMO_COMPLETO.
+        if (EXIGE_BACKEND) setConexion('caida')
       })
 
     return () => {
       activo = false
     }
-  }, [apiReal])
+  }, [apiReal, intento])
+
+  function reintentarConexion() {
+    setConexion('probando')
+    setIntento((n) => n + 1)
+  }
 
   function irA(destino: string) {
     if (destino === rutaActual) return
@@ -175,7 +192,21 @@ export default function App() {
       </header>
 
       <main className="contenido">
-        {rutaActual === '/' ? (
+        {conexion === 'probando' ? (
+          <section className="estado-bloque" aria-live="polite">
+            <h1>Conectando con Belo simulado…</h1>
+          </section>
+        ) : conexion === 'caida' ? (
+          <section className="estado-bloque" role="alert">
+            <h1>No pudimos conectar con Belo simulado</h1>
+            <p>No mostramos datos de ejemplo para no confundirte. Reintenta en unos segundos.</p>
+            <div>
+              <button type="button" className="btn btn-primario" onClick={reintentarConexion}>
+                Reintentar
+              </button>
+            </div>
+          </section>
+        ) : rutaActual === '/' ? (
           <Inicio api={apiReal} onNavegar={irA} />
         ) : rutaActual === '/agente' ? (
           <Agente api={apiReal} />
@@ -183,6 +214,12 @@ export default function App() {
           <Bandeja api={apiReal} onNavegar={irA} onCambioPendientes={setPendientes} />
         ) : rutaActual === '/compra' ? (
           <Compra api={apiReal} onNavegar={irA} />
+        ) : rutaActual === '/finanzas' ? (
+          <PantallaFinanzas
+            api={apiReal}
+            onNavegar={irA}
+            onNuevoPendiente={() => setPendientes((n) => n + 1)}
+          />
         ) : rutaActual === '/historial' ? (
           <Historial api={apiReal} onNavegar={irA} />
         ) : vistaActiva ? (
