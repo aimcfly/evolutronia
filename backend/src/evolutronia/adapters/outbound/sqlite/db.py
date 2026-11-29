@@ -3,9 +3,7 @@ from __future__ import annotations
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
-
 Base = declarative_base()
-
 
 
 def crear_motor(url: str = "sqlite:///evolutronia.db"):

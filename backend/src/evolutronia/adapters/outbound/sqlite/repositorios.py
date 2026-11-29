@@ -47,9 +47,13 @@ class SQLiteRepositorioAgentes:
             )
             reglas = Reglas(
                 tope_por_compra=Dinero(row.tope_compra_centavos, row.tope_compra_moneda),
-                categorias_permitidas=CuentaAgenteORM.decode_frozenset(row.categorias_permitidas_json),
+                categorias_permitidas=CuentaAgenteORM.decode_frozenset(
+                    row.categorias_permitidas_json
+                ),
                 marcas_vetadas=CuentaAgenteORM.decode_frozenset(row.marcas_vetadas_json),
-                comercios_vinculados=CuentaAgenteORM.decode_frozenset(row.comercios_vinculados_json),
+                comercios_vinculados=CuentaAgenteORM.decode_frozenset(
+                    row.comercios_vinculados_json
+                ),
                 umbral_coincidencia=row.umbral_coincidencia,
                 automatico=row.automatico,
                 tope_automatico=tope_auto,
@@ -72,9 +76,13 @@ class SQLiteRepositorioAgentes:
             row.cupo_moneda = agente.cupo_disponible.moneda
             row.tope_compra_centavos = agente.reglas.tope_por_compra.centavos
             row.tope_compra_moneda = agente.reglas.tope_por_compra.moneda
-            row.categorias_permitidas_json = CuentaAgenteORM.encode_list(agente.reglas.categorias_permitidas)
+            row.categorias_permitidas_json = CuentaAgenteORM.encode_list(
+                agente.reglas.categorias_permitidas
+            )
             row.marcas_vetadas_json = CuentaAgenteORM.encode_list(agente.reglas.marcas_vetadas)
-            row.comercios_vinculados_json = CuentaAgenteORM.encode_list(agente.reglas.comercios_vinculados)
+            row.comercios_vinculados_json = CuentaAgenteORM.encode_list(
+                agente.reglas.comercios_vinculados
+            )
             row.umbral_coincidencia = agente.reglas.umbral_coincidencia
             row.automatico = agente.reglas.automatico
             if agente.reglas.tope_automatico is not None:
@@ -126,7 +134,9 @@ class SQLiteRepositorioOperaciones:
 
     def pendientes(self) -> list[Operacion]:
         with self._session_factory() as session:
-            stmt = select(OperacionORM).where(OperacionORM.estado == EstadoOperacion.PENDIENTE.value)
+            stmt = select(OperacionORM).where(
+                OperacionORM.estado == EstadoOperacion.PENDIENTE.value
+            )
             rows = session.scalars(stmt).all()
             return [self._to_domain(r) for r in rows]
 
@@ -233,4 +243,3 @@ class SQLiteRepositorioFinanzas:
                 obligaciones_reservadas=Dinero(row.obligaciones_centavos, row.obligaciones_moneda),
                 gastado_en_el_mes=Dinero(row.gastado_centavos, row.gastado_moneda),
             )
-

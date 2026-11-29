@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from evolutronia.adapters.outbound.sqlite.db import crear_sesion_factory
 from evolutronia.adapters.outbound.sqlite.repositorios import (
@@ -50,7 +50,7 @@ def test_repositorio_agentes_guardar_y_obtener():
 def test_repositorio_operaciones_pendientes_y_estados():
     sf = crear_sesion_factory("sqlite:///:memory:")
     repo = SQLiteRepositorioOperaciones(sf)
-    vence = datetime.now(timezone.utc) + timedelta(hours=1)
+    vence = datetime.now(UTC) + timedelta(hours=1)
 
     op1 = Operacion(
         id="op-1",
@@ -88,7 +88,7 @@ def test_repositorio_movimientos_y_finanzas():
         operacion_id="op-1",
         tipo=TipoOperacion.COMPRA,
         monto=Dinero(10000, "USD"),
-        fecha=datetime(2026, 11, 28, 15, 0, tzinfo=timezone.utc),
+        fecha=datetime(2026, 11, 28, 15, 0, tzinfo=UTC),
         explicacion="Compra aprobada por 100.00 USD.",
         agente_id="ag-1",
     )
