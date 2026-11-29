@@ -34,9 +34,11 @@ function tono(e: Estrella): string {
 interface Props {
   datos: MapaPlata
   onTramo?: (tramo: Tramo) => void
+  /** false cuando la pantalla ya tiene su propio título (evita repetirlo). */
+  conTitulo?: boolean
 }
 
-export function Constelacion({ datos, onTramo }: Props) {
+export function Constelacion({ datos, onTramo, conTitulo = true }: Props) {
   const c = useMemo(() => calcularConstelacion(datos.tramos, LIENZO), [datos])
   const r = useMemo(() => resumir(datos.tramos), [datos])
   const [foco, setFoco] = useState<string | null>(null)
@@ -55,9 +57,13 @@ export function Constelacion({ datos, onTramo }: Props) {
   }
 
   return (
-    <section className="cn" aria-labelledby="cn-titulo">
+    <section
+      className="cn"
+      aria-labelledby={conTitulo ? 'cn-titulo' : undefined}
+      aria-label={conTitulo ? undefined : 'Mapa de la plata del mes'}
+    >
       <header className="cn-cabecera">
-        <h2 id="cn-titulo">Tu plata este mes</h2>
+        {conTitulo && <h2 id="cn-titulo">Tu plata este mes</h2>}
         <p>
           Entraron {formatearDinero(datos.total)}. Cada punto es un lugar por donde pasó; su tamaño
           es cuánto.
@@ -164,7 +170,13 @@ export function Constelacion({ datos, onTramo }: Props) {
 }
 
 // Versión conectada al back: GET /api/finanzas/mapa.
-export function ConstelacionConectada({ onTramo }: { onTramo?: (tramo: Tramo) => void }) {
+export function ConstelacionConectada({
+  onTramo,
+  conTitulo = true,
+}: {
+  onTramo?: (tramo: Tramo) => void
+  conTitulo?: boolean
+}) {
   const [datos, setDatos] = useState<MapaPlata | null>(null)
   const [error, setError] = useState(false)
 
@@ -189,5 +201,5 @@ export function ConstelacionConectada({ onTramo }: { onTramo?: (tramo: Tramo) =>
   if (error)
     return <p className="cn-vacio">No pudimos cargar el mapa. Intenta de nuevo en un momento.</p>
   if (!datos) return <p className="cn-vacio">Cargando tu mapa…</p>
-  return <Constelacion datos={datos} onTramo={onTramo} />
+  return <Constelacion datos={datos} onTramo={onTramo} conTitulo={conTitulo} />
 }
