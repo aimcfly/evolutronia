@@ -1,3 +1,4 @@
+import { MAPA_DEMO_COMPLETO } from '../mapa/datosDemo'
 import {
   agentesEjemplo,
   cuentaEjemplo,
@@ -14,6 +15,7 @@ import type {
   ErrorApi,
   EstadoOperacion,
   Finanzas,
+  MapaPlata,
   ModoApi,
   Movimiento,
   Operacion,
@@ -50,6 +52,7 @@ export interface ClienteApi {
   rechazarOperacion(operacionId: string): Promise<Operacion>
   listarMovimientos(agenteId?: string): Promise<Movimiento[]>
   obtenerFinanzas(): Promise<Finanzas>
+  obtenerMapaFinanzas(): Promise<MapaPlata>
   guardarPlanReparto(plan: PlanReparto): Promise<Finanzas>
   registrarIngreso(entrada: { monto: Dinero; concepto: string }): Promise<PropuestaReparto>
 }
@@ -132,6 +135,7 @@ export function crearClienteApi(opciones: OpcionesCliente = {}): ClienteApi {
           ? movimientosEjemplo.filter((mov) => mov.agente_id === agenteId)
           : movimientosEjemplo,
       obtenerFinanzas: async () => finanzasEjemplo,
+      obtenerMapaFinanzas: async () => MAPA_DEMO_COMPLETO,
       guardarPlanReparto: async (plan) => ({ ...finanzasEjemplo, plan }),
       registrarIngreso: async () => propuestaRepartoEjemplo,
     }
@@ -170,6 +174,7 @@ export function crearClienteApi(opciones: OpcionesCliente = {}): ClienteApi {
     listarMovimientos: (agenteId) =>
       pedir(agenteId ? `/movimientos?agente_id=${encodeURIComponent(agenteId)}` : '/movimientos'),
     obtenerFinanzas: () => pedir('/finanzas'),
+    obtenerMapaFinanzas: () => pedir('/finanzas/mapa'),
     guardarPlanReparto: (plan) =>
       pedir('/finanzas/plan', { method: 'PUT', body: JSON.stringify(plan) }),
     registrarIngreso: (entrada) =>

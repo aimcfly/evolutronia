@@ -1,6 +1,7 @@
 import type { Dinero } from '../lib/dinero'
+import type { MapaPlata } from '../mapa/tipos'
 
-export type { Dinero }
+export type { Dinero, MapaPlata }
 
 export interface Cuenta {
   saldo_principal: Dinero

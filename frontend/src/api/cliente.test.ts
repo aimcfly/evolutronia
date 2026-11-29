@@ -2,12 +2,23 @@ import { describe, expect, it } from 'vitest'
 import { crearClienteApi, ErrorClienteApi } from './cliente'
 
 describe('crearClienteApi', () => {
-  it('devuelve datos de ejemplo válidos en modo simulado sin red', async () => {
+  it('mantiene coherencia exacta entre finanzas y MAPA_DEMO_COMPLETO en modo simulado', async () => {
     const api = crearClienteApi({ modo: 'simulado' })
-    const cuenta = await api.obtenerCuenta()
-    const pendientes = await api.listarOperaciones('PENDIENTE')
+    const [finanzas, mapa, pendientes] = await Promise.all([
+      api.obtenerFinanzas(),
+      api.obtenerMapaFinanzas(),
+      api.listarOperaciones('PENDIENTE'),
+    ])
 
-    expect(cuenta.saldo_principal).toEqual({ centavos: 24500, moneda: 'USD' })
+    expect(finanzas.ingresos_del_mes).toEqual(mapa.total)
+    expect(finanzas.alcancias.find((a) => a.nombre === 'alquiler')?.saldo).toEqual({
+      centavos: 50_000,
+      moneda: 'USD',
+    })
+    expect(finanzas.alcancias.find((a) => a.nombre === 'agente:ag-1')?.saldo).toEqual({
+      centavos: 18_000,
+      moneda: 'USD',
+    })
     expect(pendientes).toHaveLength(1)
     expect(pendientes[0].codigo_demo).toBe('482913')
   })

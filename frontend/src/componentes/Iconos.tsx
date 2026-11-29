@@ -66,11 +66,11 @@ export function Icono({ nombre }: { nombre: NombreIcono }) {
 export function MarcaBelo() {
   return (
     <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-      <rect width="28" height="28" rx="9" fill="#5818d7" />
+      <rect width="28" height="28" rx="8" fill="#8466ff" />
       <path
         d="M8.5 15.2c1.4 2.4 3.4 3.6 5.5 3.6s4.1-1.2 5.5-3.6"
-        stroke="#00ffb2"
-        strokeWidth="2.4"
+        stroke="#2ef2b3"
+        strokeWidth="2.3"
         strokeLinecap="round"
       />
       <circle cx="10.2" cy="10.5" r="1.4" fill="#ffffff" />

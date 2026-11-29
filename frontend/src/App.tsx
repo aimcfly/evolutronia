@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { crearClienteApi } from './api/cliente'
-import type { Cuenta, ModoApi } from './api/tipos'
+import { finanzasEjemplo, operacionesEjemplo } from './api/mocks'
+import type { Finanzas } from './api/tipos'
 import { Icono, MarcaBelo, type NombreIcono } from './componentes/Iconos'
 import { formatearDinero } from './lib/dinero'
+import { Inicio } from './pantallas/Inicio'
 import './App.css'
 
 interface DefinicionRuta {
@@ -21,12 +23,12 @@ const RUTAS: DefinicionRuta[] = [
     titulo: 'Inicio',
     etiquetaDock: 'Inicio',
     icono: 'inicio',
-    descripcion: 'Resumen de tu saldo principal, alcancías, cupo del agente y última actividad.',
-    rama: 'feat/ui-historial',
+    descripcion: 'Resumen de tu saldo, alcancías, cupo del agente y actividad reciente.',
+    rama: 'feat/ui-inicio',
     puntos: [
-      'Saldo principal en Belo y mapa visual de cómo se movió tu plata.',
-      'Cupo disponible del agente y operaciones esperando tu código.',
-      'Acceso rápido a los últimos movimientos con su explicación.',
+      'Mapa de la plata del mes con la Constelación de Belo.',
+      'Saldo en alcancías y cupo disponible del agente.',
+      'Últimos movimientos y operaciones pendientes de código.',
     ],
   },
   {
@@ -108,12 +110,10 @@ export default function App() {
   const [rutaActual, setRutaActual] = useState<string>(() =>
     normalizarRuta(window.location.pathname),
   )
-  const [modoApi, setModoApi] = useState<ModoApi>('simulado')
-  const [cuenta, setCuenta] = useState<Cuenta | null>(null)
-  const [pendientes, setPendientes] = useState<number>(0)
-  const [errorCarga, setErrorCarga] = useState<string | null>(null)
+  const [finanzas, setFinanzas] = useState<Finanzas>(finanzasEjemplo)
+  const [pendientes, setPendientes] = useState<number>(operacionesEjemplo.length)
 
-  const api = useMemo(() => crearClienteApi({ modo: modoApi }), [modoApi])
+  const apiReal = useMemo(() => crearClienteApi({ modo: 'real' }), [])
 
   useEffect(() => {
     const manejarPopState = () => setRutaActual(normalizarRuta(window.location.pathname))
@@ -124,37 +124,35 @@ export default function App() {
   useEffect(() => {
     let activo = true
 
-    Promise.all([api.obtenerCuenta(), api.listarOperaciones('PENDIENTE')])
-      .then(([cuentaResp, ops]) => {
+    Promise.all([apiReal.obtenerFinanzas(), apiReal.listarOperaciones('PENDIENTE')])
+      .then(([finanzasResp, ops]) => {
         if (!activo) return
-        setErrorCarga(null)
-        setCuenta(cuentaResp)
+        if (finanzasResp.alcancias.length > 0 || finanzasResp.ingresos_del_mes.centavos > 0) {
+          setFinanzas(finanzasResp)
+        }
         setPendientes(ops.length)
       })
-      .catch((error: unknown) => {
-        if (!activo) return
-        setCuenta(null)
-        setPendientes(0)
-        setErrorCarga(
-          error instanceof Error
-            ? error.message
-            : 'No se pudo conectar con el servidor. Cambia a modo simulado para continuar.',
-        )
+      .catch(() => {
+        // Sin backend local levantado: mantiene los datos coherentes de MAPA_DEMO_COMPLETO.
       })
 
     return () => {
       activo = false
     }
-  }, [api])
+  }, [apiReal])
+
+  function irA(destino: string) {
+    if (destino === rutaActual) return
+    window.history.pushState({}, '', destino)
+    setRutaActual(destino)
+  }
 
   function navegar(destino: string, evento: React.MouseEvent<HTMLAnchorElement>) {
     if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) {
       return
     }
     evento.preventDefault()
-    if (destino === rutaActual) return
-    window.history.pushState({}, '', destino)
-    setRutaActual(destino)
+    irA(destino)
   }
 
   const vistaActiva = RUTAS.find((item) => item.ruta === rutaActual) ?? null
@@ -168,30 +166,14 @@ export default function App() {
             <span className="marca-nombre">Evolutronia</span>
           </a>
 
-          <div className="barra-acciones">
-            <span className="badge badge-simulacion">Belo simulado</span>
-            <div className="selector-modo" role="group" aria-label="Origen de datos">
-              <button
-                type="button"
-                aria-pressed={modoApi === 'simulado'}
-                onClick={() => setModoApi('simulado')}
-              >
-                Simulado
-              </button>
-              <button
-                type="button"
-                aria-pressed={modoApi === 'real'}
-                onClick={() => setModoApi('real')}
-              >
-                API local
-              </button>
-            </div>
-          </div>
+          <span className="badge badge-simulacion">Belo simulado</span>
         </div>
       </header>
 
       <main className="contenido">
-        {vistaActiva ? (
+        {rutaActual === '/' ? (
+          <Inicio api={apiReal} onNavegar={irA} />
+        ) : vistaActiva ? (
           <>
             <header className="encabezado-vista">
               <div>
@@ -201,40 +183,22 @@ export default function App() {
               <span className="badge badge-ejecutar">Base lista</span>
             </header>
 
-            {errorCarga ? (
-              <div className="estado-bloque estado-bloque-error" role="alert">
-                <h3>Sin conexión con /api</h3>
-                <p>{errorCarga}</p>
-                <div>
-                  <button
-                    type="button"
-                    className="btn btn-primario"
-                    onClick={() => setModoApi('simulado')}
-                  >
-                    Usar datos simulados
-                  </button>
-                </div>
+            <section className="resumen-linea" aria-label="Estado general de la cuenta">
+              <div className="superficie dato-clave">
+                <span className="dato-etiqueta">Ingresos del mes</span>
+                <span className="monto dato-valor">
+                  {formatearDinero(finanzas.ingresos_del_mes)}
+                </span>
               </div>
-            ) : (
-              <section className="resumen-linea" aria-label="Estado general de la cuenta">
-                <div className="superficie dato-clave">
-                  <span className="dato-etiqueta">Saldo principal</span>
-                  <span className="monto dato-valor">
-                    {cuenta ? formatearDinero(cuenta.saldo_principal) : 'Cargando...'}
-                  </span>
-                </div>
-                <div className="superficie dato-clave">
-                  <span className="dato-etiqueta">Aprobaciones pendientes</span>
-                  <span className="monto dato-valor">{pendientes}</span>
-                </div>
-                <div className="superficie dato-clave">
-                  <span className="dato-etiqueta">Origen de datos</span>
-                  <span className="dato-valor">
-                    {modoApi === 'simulado' ? 'Contrato simulado' : 'Servidor local'}
-                  </span>
-                </div>
-              </section>
-            )}
+              <div className="superficie dato-clave">
+                <span className="dato-etiqueta">Saldo libre</span>
+                <span className="monto dato-valor">{formatearDinero(finanzas.libre)}</span>
+              </div>
+              <div className="superficie dato-clave">
+                <span className="dato-etiqueta">Aprobaciones pendientes</span>
+                <span className="monto dato-valor">{pendientes}</span>
+              </div>
+            </section>
 
             <section className="superficie panel-ruta">
               <h2>Qué entra en esta pantalla</h2>
