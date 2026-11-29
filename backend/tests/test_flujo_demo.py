@@ -82,3 +82,92 @@ def test_la_demo_arranca_con_una_compra_esperando_codigo(demo) -> None:
 
     assert len(pendientes) == 1
     assert pendientes[0]["codigo_demo"]
+
+
+def test_solicitud_refleja_compra_ejecutada(demo) -> None:
+    c, agente = demo
+    solicitud = pedir_cargador(c, agente, "estado-ejecutado").json()
+    operacion_id = solicitud["operacion"]["id"]
+
+    pendientes = c.get("/api/operaciones").json()
+    operacion = next(o for o in pendientes if o["id"] == operacion_id)
+
+    pago = c.post(
+        f"/api/operaciones/{operacion_id}/aprobar",
+        json={"codigo": operacion["codigo_demo"]},
+    )
+
+    assert pago.status_code == 200, pago.text
+
+    consulta = c.get(f"/api/solicitudes/{solicitud['id']}")
+
+    assert consulta.status_code == 200
+    assert consulta.json()["operacion"]["estado"] == "EJECUTADA"
+    assert consulta.json()["movimiento"] == pago.json()
+
+    repetida = pedir_cargador(c, agente, "estado-ejecutado")
+
+    assert repetida.status_code == 201
+    assert repetida.json() == consulta.json()
+
+    movimientos = c.get("/api/movimientos").json()
+    assert sum(m["operacion_id"] == operacion_id for m in movimientos) == 1
+
+
+def test_solicitud_refleja_compra_rechazada(demo) -> None:
+    c, agente = demo
+    solicitud = pedir_cargador(c, agente, "estado-rechazado").json()
+    operacion_id = solicitud["operacion"]["id"]
+
+    rechazo = c.post(f"/api/operaciones/{operacion_id}/rechazar")
+
+    assert rechazo.status_code == 200
+
+    consulta = c.get(f"/api/solicitudes/{solicitud['id']}").json()
+
+    assert consulta["operacion"]["estado"] == "RECHAZADA"
+    assert consulta["movimiento"] is None
+
+    repetida = pedir_cargador(c, agente, "estado-rechazado")
+
+    assert repetida.status_code == 201
+    assert repetida.json() == consulta
+
+
+def test_solicitud_refleja_compra_vencida(demo, monkeypatch) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    c, agente = demo
+    solicitud = pedir_cargador(c, agente, "estado-vencido").json()
+    futuro = datetime.now(UTC) + timedelta(minutes=16)
+
+    class FutureDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            if tz is None:
+                return futuro.replace(tzinfo=None)
+            return futuro.astimezone(tz)
+
+    monkeypatch.setattr(
+        "evolutronia.application.compras.datetime",
+        FutureDatetime,
+    )
+    monkeypatch.setattr(
+        "evolutronia.application.aprobaciones.datetime",
+        FutureDatetime,
+    )
+
+    consulta = c.get(f"/api/solicitudes/{solicitud['id']}").json()
+
+    assert consulta["operacion"]["estado"] == "VENCIDA"
+    assert consulta["movimiento"] is None
+
+    repetida = pedir_cargador(c, agente, "estado-vencido")
+
+    assert repetida.status_code == 201
+    assert repetida.json() == consulta
+
+    operaciones = c.get("/api/operaciones").json()
+    operacion = next(o for o in operaciones if o["id"] == solicitud["operacion"]["id"])
+
+    assert operacion["estado"] == "VENCIDA"

@@ -77,7 +77,7 @@ class PurchaseService:
                         "La solicitud ya existe con otros datos.",
                         409,
                     )
-                return previous
+                return self._refresh_result(previous)
 
             agent = self._agents.obtener(request.agente_id)
 
@@ -167,6 +167,41 @@ class PurchaseService:
 
             return result
 
+    def _refresh_result(self, result: PurchaseResult) -> PurchaseResult:
+        if result.operacion is None:
+            return result
+
+        operation = self._operations.obtener(result.operacion.id)
+
+        if operation is None:
+            raise PurchaseError(
+                "OPERACION_NO_ENCONTRADA",
+                "No se encontró la operación asociada.",
+                409,
+            )
+
+        if operation.estado == EstadoOperacion.PENDIENTE and operation.vence_en <= datetime.now(
+            UTC
+        ):
+            operation = replace(
+                operation,
+                estado=EstadoOperacion.VENCIDA,
+            )
+
+        movement = None
+
+        if operation.estado == EstadoOperacion.EJECUTADA:
+            movement = next(
+                (item for item in self._movements.listar() if item.operacion_id == operation.id),
+                None,
+            )
+
+        return replace(
+            result,
+            operacion=operation,
+            movimiento=movement,
+        )
+
     def get(self, request_id: str) -> PurchaseResult:
         with self._lock:
             result = self._requests.get(request_id)
@@ -178,4 +213,4 @@ class PurchaseService:
                     404,
                 )
 
-            return result
+            return self._refresh_result(result)

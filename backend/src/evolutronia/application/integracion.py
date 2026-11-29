@@ -16,6 +16,7 @@ from evolutronia.application.ports import RepositorioAgentes
 from evolutronia.domain.mapa import Actor
 from evolutronia.domain.models import (
     Decision,
+    EstadoOperacion,
     PlanReparto,
     SituacionFinanciera,
     SolicitudCompra,
@@ -79,7 +80,11 @@ class CompraConAprobacion:
     def submit(self, solicitud: SolicitudCompra) -> PurchaseResult:
         resultado = self._compras.submit(solicitud)
         operacion = resultado.operacion
-        if operacion is not None and resultado.decision.elegido is not None:
+        if (
+            operacion is not None
+            and operacion.estado == EstadoOperacion.PENDIENTE
+            and resultado.decision.elegido is not None
+        ):
             agente = self._agentes.obtener(solicitud.agente_id)
             if agente is not None:
                 self._aprobaciones.register(operacion, solicitud, resultado.decision, agente.reglas)
